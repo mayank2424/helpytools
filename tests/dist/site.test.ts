@@ -93,15 +93,19 @@ describe('built site', () => {
     expect(report).toEqual([]);
   });
 
-  it('has no inline scripts, because the content security policy blocks them', () => {
-    for (const p of pages) {
-      // Parsed as HTML, so the word "script" inside text or attributes is not mistaken for a script element.
-      const doc = new Window().document;
-      doc.write(read(p));
-      const inline = [...doc.querySelectorAll('script:not([src])')].filter((el) => !/^application\/(ld\+)?json$/.test(el.getAttribute('type') || '')).map((el) => (el.textContent || '').slice(0, 60));
-      expect(inline, p).toEqual([]);
-    }
-  });
+  it('has no inline scripts, because the content security policy blocks them', async () => {
+    // Parsed as HTML, so the word "script" inside text or attributes is not mistaken for a script element.
+    // One parser is reused for every page; a new window per page runs out of memory on a site this size.
+    const window = new Window();
+    const parser = new window.DOMParser();
+    try {
+      for (const p of pages) {
+        const doc = parser.parseFromString(read(p), 'text/html');
+        const inline = [...doc.querySelectorAll('script:not([src])')].filter((el) => !/^application\/(ld\+)?json$/.test(el.getAttribute('type') || '')).map((el) => (el.textContent || '').slice(0, 60));
+        expect(inline, p).toEqual([]);
+      }
+    } finally { await window.happyDOM.close(); }
+  }, 120_000);
 
   it('ships the edge files', () => {
     for (const f of ['_headers', 'robots.txt', 'llms.txt', 'sitemap.xml', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og/default.png', '404.html']) {
