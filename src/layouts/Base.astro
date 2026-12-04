@@ -8,7 +8,7 @@ import Topbar from '../components/Topbar.astro';
 import AskHelpy from '../components/AskHelpy.astro';
 import '../styles/ledger.css';
 import '../styles/site.css';
-import { APPS, LINKS } from '../data/apps';
+import { APPS, LINKS, withRef } from '../data/apps';
 import { CATEGORIES } from '../tools/categories';
 import { TOOLS, toolBySlug, categoryCounts } from '../tools/registry';
 import { QUICK_ACTIONS } from '../data/featured';
@@ -123,15 +123,15 @@ const POPULAR = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slic
             <li><a class="fchip-link" href="/chain">Chains</a></li>
             <li><a class="fchip-link" href="/privacy">Privacy</a></li>
             <li><button type="button" class="fchip-link" data-consent-open>Analytics choice</button></li>
-            <li><a class="fchip-link" href={LINKS.github}>Source (AGPL)</a></li>
+            <li><a class="fchip-link" href={withRef(LINKS.github)}>Source (AGPL)</a></li>
           </ul>
         </nav>
         <nav aria-label="More from Mayank" class="fgroup">
           <p class="fgroup__title">From the maker</p>
           <ul class="fgroup__chips">
             {APPS.map((a) => <li><a class="fchip-link" href={`/go/${a.id}`}>{a.name}</a></li>)}
-            <li><a class="fchip-link" href={LINKS.site}>mayankbuilds.com</a></li>
-            <li><a class="fchip-link" href={LINKS.x} rel="me">@mayank0324</a></li>
+            <li><a class="fchip-link" href={withRef(LINKS.site)}>mayankbuilds.com</a></li>
+            <li><a class="fchip-link" href={withRef(LINKS.x)} rel="me">@mayank0324</a></li>
           </ul>
         </nav>
       </div>

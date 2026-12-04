@@ -8,7 +8,7 @@ import Icon from './Icon.astro';
 import CatIcon from './CatIcon.astro';
 import { CATEGORIES } from '../tools/categories';
 import { categoryCounts, toolBySlug } from '../tools/registry';
-import { LINKS } from '../data/apps';
+import { LINKS, withRef } from '../data/apps';
 
 interface Props { path: string; tool?: string }
 const { path, tool } = Astro.props;
@@ -58,7 +58,7 @@ const current = tool ? toolBySlug(tool)?.category : cats.find((c) => path === `/
       <button class="side__link" type="button" data-tray-open aria-haspopup="dialog"><Icon name="tray" /><span>The tray</span></button>
       <button class="side__link" type="button" data-theme-toggle aria-label="Switch theme"><Icon name="moon" class="ico i-moon" /><Icon name="sun" class="ico i-sun" /><span>Theme</span></button>
       <a class="side__link" href="/privacy"><Icon name="shield" /><span>Privacy</span></a>
-      <a class="side__link" href={LINKS.github}><Icon name="github" /><span>Open source</span></a>
+      <a class="side__link" href={withRef(LINKS.github)}><Icon name="github" /><span>Open source</span></a>
     </div>
   </div>
 </dialog>

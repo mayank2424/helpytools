@@ -1,4 +1,5 @@
 ---
+import { withRef } from '../../data/apps';
 import { SITE } from '../../data/site';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
@@ -39,6 +40,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', n
         <li><strong>Keep going.</strong> Send the result straight to the next tool, or pin the ones you use most.</li>
       </ol>
     </section>
-    <p class="role-ask">Is your profession missing, or a tool you need? <a href="https://github.com/mayank2424/helpytools/issues/new/choose">Ask for it</a> and say what job it should do.</p>
+    <p class="role-ask">Is your profession missing, or a tool you need? <a href={withRef('https://github.com/mayank2424/helpytools/issues/new/choose')}>Ask for it</a> and say what job it should do.</p>
   </div>
 </Base>

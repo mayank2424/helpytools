@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { LINKS } from '../data/apps';
+import { LINKS, withRef } from '../data/apps';
 ---
 <Base title="Privacy" description="How HelpyTools keeps your files on your device, what the site counts, and how to check it yourself." path="/privacy" ogImage="/og/privacy.png">
   <article class="wrap prose">
@@ -22,7 +22,7 @@ import { LINKS } from '../data/apps';
       <li>Drop a file and run the tool. You’ll see no request carrying your file.</li>
       <li>Or turn off Wi-Fi after the page loads. The tool keeps working.</li>
     </ol>
-    <p>The source code is public under the AGPL: <a href={LINKS.github}>{LINKS.github.replace('https://', '')}</a>.</p>
+    <p>The source code is public under the AGPL: <a href={withRef(LINKS.github)}>{LINKS.github.replace('https://', '')}</a>.</p>
 
     <h2 id="counts">What the site counts</h2>
     <p>Your files, and anything you type into a tool, are never sent anywhere. Page visits are counted in three ways:</p>
@@ -40,7 +40,7 @@ import { LINKS } from '../data/apps';
     <p>Your kit, recent tools, sidebar choice and theme are saved in your browser’s local storage, on this device only.</p>
 
     <h2>Contact</h2>
-    <p>Questions: <a href={LINKS.x}>@mayank0324 on X</a>.</p>
+    <p>Questions: <a href={withRef(LINKS.x)}>@mayank0324 on X</a>.</p>
     <p class="muted mono" style="font-size:13px">Last updated 2 December 2026.</p>
   </article>
   <style>

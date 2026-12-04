@@ -21,3 +21,15 @@ export const LINKS = {
   github: 'https://github.com/mayank2424/helpytools',
   site: 'https://mayankbuilds.com',
 };
+
+/** Every link that leaves the site carries ?ref=helpytools, so the place it lands can see where the visit came from. */
+export const REF = 'helpytools';
+export function withRef(href: string): string {
+  try {
+    const url = new URL(href);
+    if (!/^https?:$/.test(url.protocol) || /(^|\.)helpytools\.site$/.test(url.hostname)) return href;
+    if (!url.searchParams.has('ref')) url.searchParams.set('ref', REF);
+    return url.toString();
+  } catch { return href; }
+}
+

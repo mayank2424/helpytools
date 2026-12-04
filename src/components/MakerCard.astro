@@ -1,11 +1,11 @@
 ---
 /** A hello from the person who made the site, with a way to follow along. Compact for the home rail, wide for the footer. */
-import { LINKS } from '../data/apps';
+import { LINKS, withRef } from '../data/apps';
 interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
 ---
 <aside class:list={['maker', { 'maker--compact': compact }]} aria-label="About the maker">
-  <a class="maker__door" href={LINKS.site} aria-hidden="true" tabindex="-1">
+  <a class="maker__door" href={withRef(LINKS.site)} aria-hidden="true" tabindex="-1">
     <span class="maker__hand">👋</span>
     <span class="maker__ring"></span>
   </a>
@@ -15,7 +15,7 @@ const { compact = false } = Astro.props;
     <p class="maker__line">I make small tools that respect your privacy. Come see what else is on the workbench.</p>
   </div>
   <div class="maker__go">
-    <a class="maker__cta" href={LINKS.site}><span>Visit my workshop</span><span class="maker__url">mayankbuilds.com</span><span class="maker__arrow" aria-hidden="true">→</span></a>
-    <a class="maker__x" href={LINKS.x}>Follow the build on X</a>
+    <a class="maker__cta" href={withRef(LINKS.site)}><span>Visit my workshop</span><span class="maker__url">mayankbuilds.com</span><span class="maker__arrow" aria-hidden="true">→</span></a>
+    <a class="maker__x" href={withRef(LINKS.x)}>Follow the build on X</a>
   </div>
 </aside>

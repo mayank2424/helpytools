@@ -1,4 +1,5 @@
 ---
+import { withRef } from '../../data/apps';
 import { SITE } from '../../data/site';
 import Base from '../../layouts/Base.astro';
 import ToolCard from '../../components/ToolCard.astro';
@@ -46,7 +47,7 @@ const jsonLd = [
         <div class="tool-grid">{j.tools.map((s) => <ToolCard tool={tool(s)} />)}</div>
       </section>
     ))}
-    <p class="role-ask">Missing a tool for your work? <a href="https://github.com/mayank2424/helpytools/issues/new/choose">Ask for it</a> and say what job it should do.</p>
+    <p class="role-ask">Missing a tool for your work? <a href={withRef('https://github.com/mayank2424/helpytools/issues/new/choose')}>Ask for it</a> and say what job it should do.</p>
   </div>
 </Base>
 <script>

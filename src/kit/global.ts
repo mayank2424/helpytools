@@ -3,6 +3,7 @@
  * recent tools and the service worker. Kept small; the palette and tray load on first use.
  */
 import { getRow, onRowChange, slotForKey, unpin, keyLabel } from './row';
+import { withRef } from '../data/apps';
 import { initNav } from './nav';
 import { setupInstall } from './install';
 import { getFavs, onFavsChange } from './favs';
@@ -189,6 +190,22 @@ async function renderTrayButton() {
   });
 }
 
+/**
+ * Links that tools build while you use them (docs, maps, share buttons) get the same ?ref=helpytools tag as the
+ * fixed links in the layout. Tagged just before use, so hover, middle click and "copy link" carry it too.
+ */
+function setupOutboundRef() {
+  const tag = (e: Event) => {
+    const a = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+    if (!a || a.hasAttribute('download')) return;
+    const raw = a.getAttribute('href') || '';
+    if (!/^https?:\/\//i.test(raw)) return;
+    const next = withRef(raw);
+    if (next !== raw) a.setAttribute('href', next);
+  };
+  for (const type of ['pointerover', 'pointerdown', 'focusin', 'click', 'auxclick', 'contextmenu']) document.addEventListener(type, tag, true);
+}
+
 function setupTray() {
   document.querySelectorAll('[data-tray-open]').forEach((b) => b.addEventListener('click', openTray));
   renderTrayButton();
@@ -264,6 +281,7 @@ setupPinnedCount();
 setupGameSwitch();
 setupInstall();
 setupTray();
+setupOutboundRef();
 setupOpenShortcut();
 trackRecent();
 setupSW();

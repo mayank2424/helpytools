@@ -11,7 +11,7 @@ import CatIcon from './CatIcon.astro';
 import { CATEGORIES, type CategoryId } from '../tools/categories';
 import { toolsIn, toolBySlug, categoryCounts } from '../tools/registry';
 import { TOP_BY_CATEGORY } from '../data/featured';
-import { LINKS } from '../data/apps';
+import { LINKS, withRef } from '../data/apps';
 
 interface Props { path: string; tool?: string }
 const { path, tool } = Astro.props;
@@ -84,7 +84,7 @@ const topFor = (id: CategoryId) => {
       <button id="tray-button" class="side__link" type="button" data-tray-open aria-haspopup="dialog" aria-label="Open the tray" title="The tray">
         <Icon name="tray" /><span class="side__label">Tray</span><span class="side__badge" data-tray-count hidden>0</span>
       </button>
-      <a class="side__link side__gh" href={LINKS.github} title="Source code" aria-label="Source code on GitHub"><Icon name="github" /></a>
+      <a class="side__link side__gh" href={withRef(LINKS.github)} title="Source code" aria-label="Source code on GitHub"><Icon name="github" /></a>
     </div>
   </div>
 </aside>
