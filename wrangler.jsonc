@@ -17,6 +17,10 @@
     // npx wrangler d1 execute helpytools --remote --file worker/schema.sql
     { "binding": "DB", "database_name": "helpytools", "database_id": "318d05c6-a21e-4365-9b48-4b7ac259ca3a" }
   ],
+  "routes": [
+    { "pattern": "helpytools.site", "custom_domain": true },
+    { "pattern": "www.helpytools.site", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
   // STATS_KEY is a secret: npx wrangler secret put STATS_KEY
 }
