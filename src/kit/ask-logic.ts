@@ -25,6 +25,7 @@ const SYN: Record<string, string[]> = {
   tweet: ['thread'], tweets: ['thread'], twitter: ['thread'], x: ['thread'], post: ['thread'], diff: ['compare'], difference: ['compare'], compare: ['diff'],
   typography: ['type', 'scale'], fonts: ['font', 'type'], headings: ['type', 'scale'], duration: ['timecode'], runtime: ['timecode'], clips: ['timecode'], snippet: ['code'],
   spreadsheet: ['csv'], rows: ['csv'], duplicates: ['duplicate', 'csv'], database: ['sql'], insert: ['sql'],
+  graph: ['chart'], plot: ['chart'], visualize: ['chart'], fake: ['sample', 'data'], mock: ['sample', 'data'], dummy: ['sample', 'data'], campaign: ['utm'], tracking: ['utm'], ratio: ['aspect'], resolution: ['aspect'],
   password: ['password'], qr: ['qr'], text: ['text'], speech: ['transcribe'], transcript: ['transcribe'],
 };
 

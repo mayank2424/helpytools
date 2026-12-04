@@ -2,6 +2,7 @@ import type { ToolContext } from '../../kit/types';
 import { h, input, select, button, dropZone, copyButton, debounce, announce } from '../../kit/dom';
 import { readText, makeFile, baseName } from '../../kit/files';
 import { parseCsv, detectDelimiter, toCsv, normalize, compareCells } from '../csv-editor/logic';
+import { chartPanel, chartCss } from '../csv-chart/chart-panel';
 import { OPS, filterRows, trimCells, dropEmptyRows, dedupe, pickColumns, profile, toRecords, toMarkdown, type Rule, type Op } from './logic';
 
 const css = `
@@ -48,6 +49,7 @@ export function mount(root: HTMLElement, ctx: ToolContext) {
   const tableWrap = h('div', { class: 'tx-cs__wrap', tabindex: '0', role: 'region', 'aria-label': 'Rows' });
   const stats = h('div', { class: 'tx-cs__stats', 'aria-label': 'What is in each column' });
   const work = h('div', { class: 'tx-cs', hidden: true });
+  const chart = chartPanel((files, summary) => ctx.emitResult({ files, summary }));
 
   const shown = () => rows[0].map((_, i) => i).filter((i) => !hidden.has(i));
   function compute() {
@@ -64,6 +66,7 @@ export function mount(root: HTMLElement, ctx: ToolContext) {
     tableWrap.replaceChildren(h('table', null,
       h('thead', null, h('tr', null, ...view[0].map((c, i) => { const b = h('button', { type: 'button', title: 'Sort by this column' }, `${c || `Column ${i + 1}`}${sort && sort.col === cols[i] ? (sort.dir === 1 ? ' ↑' : ' ↓') : ''}`); b.addEventListener('click', () => { sort = sort && sort.col === cols[i] ? (sort.dir === 1 ? { col: cols[i], dir: -1 } : null) : { col: cols[i], dir: 1 }; paint(); }); return h('th', { scope: 'col' }, b); }))),
       h('tbody', null, ...view.slice(1, 201).map((r) => h('tr', null, ...r.map((c, i) => h('td', { class: prof[i]?.numeric ? 'is-num' : '', title: c }, c)))))));
+    chart.setRows(view, name);
     stats.replaceChildren(...prof.map((p) => {
       const body = view.length - 1;
       return h('section', { class: 'tx-cs__stat' }, h('h3', { title: p.name }, p.name), h('span', { class: 'tx-cs__tag' }, p.numeric ? 'Numbers' : 'Text'),
@@ -115,8 +118,9 @@ export function mount(root: HTMLElement, ctx: ToolContext) {
       save('Export CSV', () => makeFile(toCsv(view), `${name}-studio.csv`, 'text/csv')),
       save('Export JSON', () => makeFile(JSON.stringify(toRecords(view), null, 2), `${name}.json`, 'application/json')),
       copyButton(() => { compute(); return toMarkdown(view); }, 'Copy as Markdown')),
-    tableWrap, h('p', { class: 'muted', style: 'font-size:13px' }, 'The table shows the first 200 matching rows. Counts, column cards and exports use all of them.'), stats);
-  root.append(h('style', null, css), drop, h('div', { class: 'row' }, button('Load a sample', () => load(SAMPLE, 'orders.csv'), 'ghost', { class: 'btn--sm', 'data-cs-sample': '' })), work);
+    tableWrap, h('p', { class: 'muted', style: 'font-size:13px' }, 'The table shows the first 200 matching rows. Counts, column cards, the chart and exports use all of them.'), stats,
+    h('section', { class: 'panel stack', 'aria-label': 'Chart' }, h('h2', { style: 'font-size:18px' }, 'Chart these rows'), h('p', { class: 'muted', style: 'font-size:13.5px' }, 'The chart follows your search, filters and hidden columns.'), chart.el));
+  root.append(h('style', null, css + chartCss), drop, h('div', { class: 'row' }, button('Load a sample', () => load(SAMPLE, 'orders.csv'), 'ghost', { class: 'btn--sm', 'data-cs-sample': '' })), work);
   const first = ctx.initialFiles[0];
   if (first) void readText(first).then((t) => load(t, first.name));
 }

@@ -31,7 +31,7 @@ export const ROLES: Role[] = [
     asks: ['Pull a colour palette from an image', 'Make a favicon from my logo', 'Check colour contrast'],
     top: ['image-color-palette', 'type-scale', 'contrast-checker', 'remove-background', 'svg-optimizer', 'favicon-generator', 'screenshot-framer', 'compress-image'],
     jobs: [
-      { title: 'Colour and type', blurb: 'Build a palette, check it is readable and set your sizes.', tools: ['image-color-palette', 'color-picker-from-image', 'color-converter', 'contrast-checker', 'gradient-generator', 'shadow-generator', 'type-scale'] },
+      { title: 'Colour and type', blurb: 'Build a palette, check it is readable and set your sizes.', tools: ['image-color-palette', 'color-picker-from-image', 'color-converter', 'contrast-checker', 'gradient-generator', 'shadow-generator', 'type-scale', 'aspect-ratio-calculator'] },
       { title: 'Icons and SVG', blurb: 'Clean up vectors and make every icon size a product needs.', tools: ['svg-optimizer', 'svg-to-png', 'svg-to-jpg', 'favicon-generator', 'app-icon-generator', 'sprite-sheet', 'ico-to-png'] },
       { title: 'Mockups and presenting', blurb: 'Frame screenshots and compare versions for a review.', tools: ['screenshot-framer', 'browser-mockup', 'macos-window', 'compare-images', 'collage-maker', 'add-text-to-image', 'social-image-sizes'] },
       { title: 'Prepare and export', blurb: 'Cut out, resize, sharpen and shrink assets for handoff.', tools: ['remove-background', 'resize-image', 'crop-image', 'upscale-image', 'compress-image', 'convert-image', 'png-to-webp', 'lorem-ipsum'] },
@@ -44,7 +44,7 @@ export const ROLES: Role[] = [
     jobs: [
       { title: 'JSON and data', blurb: 'Tidy, compare and convert payloads and config.', tools: ['json-formatter', 'json-diff', 'json-to-typescript', 'json-to-yaml', 'csv-studio', 'csv-to-sql', 'csv-to-json', 'xml-to-json', 'json-sort-keys'] },
       { title: 'Format and preview code', blurb: 'Clean up code and see HTML render as you type.', tools: ['code-formatter', 'html-viewer', 'sql-formatter', 'css-formatter', 'code-minifier', 'text-diff', 'markdown-editor', 'code-to-image'] },
-      { title: 'Decode, encode and generate', blurb: 'The small conversions you look up every week.', tools: ['jwt-decoder', 'base64', 'url-encoder', 'hash-generator', 'uuid-generator', 'timestamp-converter', 'regex-tester', 'cron-explainer'] },
+      { title: 'Decode, encode and generate', blurb: 'The small conversions you look up every week.', tools: ['jwt-decoder', 'base64', 'url-encoder', 'hash-generator', 'uuid-generator', 'sample-data-generator', 'barcode-generator', 'regex-tester', 'cron-explainer'] },
       { title: 'Secrets, security and AI', blurb: 'Check what you are about to share, and size up prompts.', tools: ['secret-scanner', 'env-diff', 'password-generator', 'totp-generator', 'token-counter', 'llm-cost-calculator', 'context-packer', 'claude-md-checker'] },
     ] },
   { id: 'devrel', name: 'DevRel', plural: 'DevRel and advocates', category: 'social',
@@ -56,7 +56,7 @@ export const ROLES: Role[] = [
       { title: 'Record a demo', blurb: 'Capture your screen, cut it down and turn it into a GIF.', tools: ['screen-recorder', 'webcam-recorder', 'trim-video', 'video-to-gif', 'compress-video', 'auto-captions'] },
       { title: 'Show code and screenshots', blurb: 'Make snippets and screenshots look good in a post or slide.', tools: ['code-to-image', 'screenshot-framer', 'browser-mockup', 'macos-window', 'redact-screenshot', 'add-text-to-image'] },
       { title: 'Write and publish', blurb: 'Docs, READMEs, link previews and threads.', tools: ['markdown-editor', 'markdown-table-generator', 'html-to-markdown', 'meta-tag-preview', 'thread-splitter', 'x-post-image', 'linkedin-post-image', 'clean-ai-text'] },
-      { title: 'Talks and events', blurb: 'Links for slides and times that work across zones.', tools: ['qr-code-generator', 'url-to-qr-code', 'calendar-event-generator', 'meeting-planner', 'time-zone-converter', 'timer'] },
+      { title: 'Talks and events', blurb: 'Links for slides and times that work across zones.', tools: ['qr-code-generator', 'url-to-qr-code', 'utm-builder', 'calendar-event-generator', 'meeting-planner', 'time-zone-converter', 'timer'] },
     ] },
   { id: 'filmmakers', name: 'Filmmaker', plural: 'filmmakers and editors', category: 'video',
     headline: 'Cut, caption and deliver, with no upload wait.', word: 'filmmakers',
@@ -64,7 +64,7 @@ export const ROLES: Role[] = [
     asks: ['Trim a video', 'Add up my clip lengths', 'Burn subtitles into a video'],
     top: ['trim-video', 'timecode-calculator', 'compress-video', 'convert-video', 'burn-subtitles', 'auto-captions', 'extract-audio', 'video-frame-grabber'],
     jobs: [
-      { title: 'Cut and assemble', blurb: 'Trim, join and reframe clips.', tools: ['trim-video', 'merge-videos', 'crop-video', 'resize-video', 'rotate-video', 'change-video-speed', 'timecode-calculator'] },
+      { title: 'Cut and assemble', blurb: 'Trim, join and reframe clips.', tools: ['trim-video', 'merge-videos', 'crop-video', 'resize-video', 'rotate-video', 'change-video-speed', 'timecode-calculator', 'aspect-ratio-calculator'] },
       { title: 'Convert and deliver', blurb: 'Get footage into the format and size a client or site needs.', tools: ['convert-video', 'mov-to-mp4', 'mkv-to-mp4', 'compress-video', 'compress-video-for-email', 'video-info', 'mute-video'] },
       { title: 'Captions and subtitles', blurb: 'Make subtitles from speech and burn them in.', tools: ['auto-captions', 'audio-to-srt', 'burn-subtitles', 'transcribe-audio'] },
       { title: 'Sound and stills', blurb: 'Pull audio out, fix levels and grab frames.', tools: ['extract-audio', 'change-volume', 'fade-audio', 'trim-audio', 'bpm-finder', 'video-frame-grabber', 'waveform-image'] },
@@ -77,7 +77,7 @@ export const ROLES: Role[] = [
     jobs: [
       { title: 'Images for every platform', blurb: 'The right size for each post, banner and story.', tools: ['social-image-sizes', 'instagram-post-size', 'instagram-story-size', 'youtube-banner', 'x-post-image', 'linkedin-banner', 'add-text-to-image', 'remove-background', 'collage-maker'] },
       { title: 'Short video', blurb: 'Crop, caption and shrink clips so they upload first time.', tools: ['crop-video', 'trim-video', 'auto-captions', 'burn-subtitles', 'compress-video', 'video-to-gif', 'change-video-speed'] },
-      { title: 'Writing and captions', blurb: 'Fit the limit and read well.', tools: ['thread-splitter', 'character-counter', 'word-counter', 'reading-time', 'readability-checker', 'clean-ai-text', 'title-case'] },
+      { title: 'Writing and captions', blurb: 'Fit the limit and read well.', tools: ['thread-splitter', 'utm-builder', 'character-counter', 'word-counter', 'reading-time', 'readability-checker', 'clean-ai-text', 'title-case'] },
       { title: 'Voice and audio', blurb: 'Record, clean up and turn speech into text.', tools: ['voice-recorder', 'trim-audio', 'change-volume', 'transcribe-audio', 'text-to-speech', 'video-to-mp3', 'waveform-image'] },
     ] },
   { id: 'students', name: 'Student', plural: 'students', category: 'pdf',
