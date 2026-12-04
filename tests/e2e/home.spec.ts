@@ -80,21 +80,11 @@ test('the "Drop to open" veil clears after a drop, in both home views', async ({
   await expect(page.locator('.hchat__file')).toHaveCount(1);
 });
 
-test('pick a profession on home: its tools show, the pick is remembered, and its page groups tools by job @mobile', async ({ page }) => {
+test('a toolkit card on home opens its page, and home remembers it next time @mobile', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
-  const pick = page.locator('[data-role="filmmakers"]');
-  await pick.click();
-  await expect(pick).toHaveAttribute('aria-pressed', 'true');
-  const panel = page.locator('[data-role-panel="filmmakers"]');
-  await expect(panel).toBeVisible();
-  // The page scrolls to the opened tools, so the pick visibly does something.
-  await expect(panel.getByRole('heading', { level: 3 })).toBeInViewport();
-  await expect(panel.locator('.tool-card').first()).toBeInViewport({ ratio: 0.9 });
-  await expect(panel.locator('.tool-card').first()).toContainText('Trim');
-  await page.reload();
-  await expect(page.locator('[data-role="filmmakers"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('[data-role-panel="filmmakers"]').getByRole('link', { name: 'Open the full toolkit' }).click();
+  await expect(page.locator('[data-role-panel]:visible')).toHaveCount(0);
+  await page.locator('[data-role="filmmakers"]').click();
   await expect(page).toHaveURL(/\/for\/filmmakers$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cut, caption and deliver, with no upload wait.');
   await expect(page.locator('.role-head__eyebrow')).toHaveText('Toolkit for filmmakers and editors');
@@ -102,10 +92,20 @@ test('pick a profession on home: its tools show, the pick is remembered, and its
   await expect(page.locator('.tool-card', { hasText: 'Timecode calculator' })).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectNoA11yViolations(page);
+  // Back on home, that toolkit is marked and its top tools are waiting.
+  await page.goto('/');
+  await expect(page.locator('[data-role="filmmakers"]')).toHaveClass(/is-picked/);
+  const panel = page.locator('[data-role-panel="filmmakers"]');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.tool-card').first()).toContainText('Trim');
+  await panel.getByRole('button', { name: 'Forget this' }).click();
+  await expect(panel).toBeHidden();
+  await page.reload();
+  await expect(page.locator('[data-role-panel]:visible')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('the all professions page lists six toolkits with their jobs and opens one @mobile', async ({ page }) => {
+test('the all toolkits page lists six toolkits with their jobs and opens one @mobile', async ({ page }) => {
   await page.goto('/for');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('One free toolkit for the work you do.');
   await expect(page.locator('.rolex')).toHaveCount(6);

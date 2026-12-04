@@ -118,7 +118,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
       <div class="roles__head">
         <p class="roles__eyebrow"><Icon name="sparkle" />Made for your work</p>
         <h2 id="roles-title">Pick what you do. Get your toolkit.</h2>
-        <p>Six toolkits, each grouped by the jobs you do every week. Your pick stays on this device.</p>
+        <p>Six toolkits, each grouped by the jobs you do every week. Open yours and it will be waiting here next time.</p>
         <a class="roles__all" href="/for">See all six toolkits<span aria-hidden="true"> →</span></a>
       </div>
       <RoleCards />
@@ -126,10 +126,10 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
     {ROLES.map((r) => (
       <div class="roles__panel" data-role-panel={r.id} hidden>
         <div class="roles__phead">
-          <h3>For {r.plural}</h3>
+          <h3>Your toolkit: {r.plural}</h3>
           <p>{r.headline}</p>
           <a class="btn btn--sm" href={`/for/${r.id}`}>Open the full toolkit</a>
-          <button class="roles__clear" type="button" data-role-clear>Clear</button>
+          <button class="roles__clear" type="button" data-role-clear>Forget this</button>
         </div>
         <div class="tool-grid roles__picks">{r.top.slice(0, 6).map((s) => <ToolCard tool={toolBySlug(s)!} art={false} />)}</div>
       </div>

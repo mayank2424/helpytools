@@ -882,9 +882,9 @@ dialog::backdrop { background: rgba(20, 18, 14, 0.42); backdrop-filter: blur(2px
 .roles__grid > li { display: grid; }
 .rolec { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-align: left; text-decoration: none; font: inherit; cursor: pointer; transition: transform .18s cubic-bezier(.3,1.4,.5,1), border-color .15s ease, background .15s ease, box-shadow .15s ease; }
 .rolec:hover, .rolec:focus-visible { border-color: var(--c); transform: translateY(-3px); box-shadow: 0 14px 26px -20px var(--c); }
-.rolec[aria-pressed='true'] { border-color: var(--c); background: var(--c-soft); box-shadow: inset 0 0 0 1px var(--c); }
+.rolec.is-picked { border-color: var(--c); background: var(--c-soft); box-shadow: inset 0 0 0 1px var(--c); }
 .rolec__glyph { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--c-soft); }
-.rolec[aria-pressed='true'] .rolec__glyph { background: var(--surface); }
+.rolec.is-picked .rolec__glyph { background: var(--surface); }
 .rolec__name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
 .rolec__n { font-size: 12.5px; color: var(--ink-2); }
 .roles__panel { margin-top: 18px; }
@@ -1051,3 +1051,10 @@ dialog::backdrop { background: rgba(20, 18, 14, 0.42); backdrop-filter: blur(2px
 .side__sub a[aria-current='page'] { background: var(--c-soft, var(--accent-soft)); color: var(--ink); font-weight: 700; box-shadow: inset 2px 0 0 var(--c, var(--accent)); }
 .tabs__btn[aria-current='page'], .tabs__btn[aria-current='true'] { position: relative; font-weight: 700; }
 .tabs__btn[aria-current='page']::before, .tabs__btn[aria-current='true']::before { content: ''; position: absolute; top: 4px; left: 50%; width: 48px; height: 30px; margin-left: -24px; border-radius: 999px; background: var(--accent-soft); z-index: -1; }
+
+/* Theme menu: a friendly name with a plain line under it saying what it is. */
+.theme-menu { width: 236px; }
+.theme-menu button { height: auto; min-height: 48px; padding: 7px 10px; text-align: left; }
+.theme-menu__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.theme-menu__name { font-weight: 700; color: var(--ink); }
+.theme-menu__hint { font-size: 12px; font-weight: 400; color: var(--ink-2); }

@@ -1,7 +1,7 @@
 ---
 /**
- * The six profession cards. On home they are a picker (the choice is remembered); with `links` they open the
- * toolkit page; with `rich` they also list the jobs and a few tools, for the all professions page.
+ * The six toolkit cards. Each opens its toolkit page. On home the one you opened last is marked; with `rich` the
+ * cards also list the jobs and a few tools, for the all toolkits page.
  */
 import CatIcon from './CatIcon.astro';
 import { ROLES } from '../data/roles';
@@ -27,8 +27,7 @@ const { links = false, rich = false } = Astro.props;
       </article></li>
     );
     const inner = <><span class="rolec__glyph"><CatIcon id={r.category} size={28} /></span><span class="rolec__name">{r.name}</span><span class="rolec__line">{r.jobs.slice(0, 3).map((j) => j.title).join(' · ')}</span><span class="rolec__n">{n} tools<span aria-hidden="true"> →</span></span></>;
-    return <li>{links
-      ? <a class="rolec" href={`/for/${r.id}`} style={style}>{inner}</a>
-      : <button class="rolec" type="button" data-role={r.id} aria-pressed="false" style={style}>{inner}</button>}</li>;
+    // `data-role` lets the home page mark the toolkit you opened last time.
+    return <li><a class="rolec" href={`/for/${r.id}`} data-role={links ? undefined : r.id} style={style}>{inner}</a></li>;
   })}
 </ul>

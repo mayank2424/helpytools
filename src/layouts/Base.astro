@@ -167,11 +167,11 @@ const POPULAR = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slic
   </dialog>
 
   <div id="theme-menu" class="theme-menu" popover role="menu" aria-label="Theme">
-    <p class="theme-menu__title">Theme</p>
-    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="system"><span class="theme-sw theme-sw--system" aria-hidden="true"></span>Match my device</button>
-    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="light"><span class="theme-sw theme-sw--light" aria-hidden="true"></span>Light</button>
-    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="warm"><span class="theme-sw theme-sw--warm" aria-hidden="true"></span>Warm (default)</button>
-    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="dark"><span class="theme-sw theme-sw--dark" aria-hidden="true"></span>Dark</button>
+    <p class="theme-menu__title">Pick a look</p>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="warm"><span class="theme-sw theme-sw--warm" aria-hidden="true"></span><span class="theme-menu__text"><span class="theme-menu__name">Paper</span><span class="theme-menu__hint">Warm and easy on the eyes</span></span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="light"><span class="theme-sw theme-sw--light" aria-hidden="true"></span><span class="theme-menu__text"><span class="theme-menu__name">Daylight</span><span class="theme-menu__hint">Bright and crisp</span></span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="dark"><span class="theme-sw theme-sw--dark" aria-hidden="true"></span><span class="theme-menu__text"><span class="theme-menu__name">Midnight</span><span class="theme-menu__hint">Dark, for late hours</span></span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="system"><span class="theme-sw theme-sw--system" aria-hidden="true"></span><span class="theme-menu__text"><span class="theme-menu__name">Auto</span><span class="theme-menu__hint">Follows your device</span></span></button>
   </div>
 
   <dialog id="install-help" class="sheet install-help" aria-labelledby="install-help-title">
