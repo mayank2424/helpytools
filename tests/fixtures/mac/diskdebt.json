@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "summary": {
+    "headlineBytes": 12500000000,
+    "safeBytes": 7500000000,
+    "reviewBytes": 5000000000,
+    "diskTotalBytes": 500000000000,
+    "ecosystems": [
+      {
+        "id": "javascript",
+        "name": "JavaScript",
+        "safeBytes": 1000000000,
+        "reviewBytes": 4000000000
+      },
+      {
+        "id": "xcode",
+        "name": "Xcode",
+        "safeBytes": 6000000000,
+        "reviewBytes": 0
+      },
+      {
+        "id": "docker",
+        "name": "Docker",
+        "safeBytes": 500000000,
+        "reviewBytes": 1000000000
+      }
+    ]
+  },
+  "report": {
+    "items": [
+      {
+        "path": "/Users/fixture/secret-project/node_modules",
+        "bytes": 1
+      }
+    ]
+  }
+}

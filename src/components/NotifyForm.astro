@@ -1,0 +1,57 @@
+---
+interface Props { source: string; dark?: boolean }
+const { source, dark = true } = Astro.props;
+const id = `notify-${source}`;
+---
+<section class:list={['notify', { 'notify--light': !dark }]} aria-labelledby={`${id}-title`}>
+  <div class="notify__copy">
+    <h2 id={`${id}-title`}>A careful disk cleaner for developers is coming.</h2>
+    <p>It will clear the caches and build leftovers your dev tools pile up, safely. One email when it launches, nothing else.</p>
+  </div>
+  <form class="notify__form" data-notify data-source={source} novalidate>
+    <label for={id} class="notify__label">Email</label>
+    <div class="notify__row">
+      <input id={id} name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required class="input" />
+      <button type="submit" class="btn">Notify me</button>
+    </div>
+    <div class="notify__hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <p class="notify__msg" role="status"></p>
+  </form>
+</section>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-notify]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = form.querySelector('.notify__msg') as HTMLElement;
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+      const website = (form.elements.namedItem('website') as HTMLInputElement).value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'That email address does not look right.'; return; }
+      const btn = form.querySelector('button') as HTMLButtonElement;
+      btn.disabled = true; msg.textContent = 'Saving';
+      try {
+        const res = await fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, website, source: form.dataset.source }) });
+        if (!res.ok) throw new Error(String(res.status));
+        msg.textContent = 'Done. You will get one email when it launches.';
+        form.reset();
+      } catch {
+        msg.textContent = 'Could not save that right now. Please try again in a minute.';
+      } finally { btn.disabled = false; }
+    });
+  });
+</script>
+<style>
+  .notify { position: relative; display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: center; padding: 32px; border-radius: 28px; overflow: hidden; color: #fff;
+    background: radial-gradient(60% 120% at 100% 0%, rgb(255 255 255 / .18), transparent 60%), linear-gradient(120deg, #2B4BD6, #5B3FD9 60%, #7A5AF8); box-shadow: 0 20px 40px -24px #2B4BD6; }
+  .notify__copy { flex: 999 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .notify__copy h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
+  .notify__copy p { color: rgb(255 255 255 / .85); max-width: 56ch; }
+  .notify__form { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .notify__label { font-size: 13px; font-weight: 600; color: rgb(255 255 255 / .9); }
+  .notify__row { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px; border-radius: 16px; background: rgb(255 255 255 / .16); }
+  .notify__row .input { flex: 1 1 200px; border: 0; border-radius: 12px; background: #fff; color: #14161B; }
+  .notify__row .btn { background: #FFC94A; color: #3A2A00; box-shadow: none; }
+  .notify__row .btn:hover { background: #FFD872; }
+  .notify__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .notify__msg { min-height: 1.4em; font-size: 14px; color: #FFE6A6; }
+  @media (max-width: 560px) { .notify { padding: 24px 18px; } }
+</style>

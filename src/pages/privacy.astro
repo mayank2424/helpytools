@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { LINKS } from '../data/apps';
+---
+<Base title="Privacy" description="How HelpyTools keeps your files on your device, what the site counts, and how to check it yourself." path="/privacy" ogImage="/og/privacy.png">
+  <article class="wrap prose">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><span aria-current="page">Privacy</span></nav>
+    <h1>Privacy</h1>
+    <p class="lede">Short version: your files never leave your device. The tools run in your browser, and the site is built so they can’t send anything elsewhere.</p>
+
+    <h2>Your files</h2>
+    <p>Every tool works on your device, inside this browser tab. Files you drop, paste or record are never uploaded. Results are made on your device and saved through your browser’s normal download.</p>
+    <p>The tray keeps files in your browser’s own storage (IndexedDB) so they can travel between tools. They stay until you clear the tray or your browser’s site data.</p>
+
+    <h2>Why the pages can’t send your files</h2>
+    <p>Every page is served with a Content Security Policy that lets it talk only to HelpyTools itself (<code>connect-src 'self'</code>), so a page can’t send data to any other server. HelpyTools’s own server only serves files: it refuses every upload, apart from the email form below.</p>
+    <p>Some tools need a bigger engine, such as OCR, an AI model or ffmpeg. Those download from HelpyTools once, show their size first, and are then kept by your browser so the tool works offline.</p>
+
+    <h2>Check it yourself</h2>
+    <ol>
+      <li>Open a tool, then open your browser’s developer tools and the Network tab.</li>
+      <li>Drop a file and run the tool. You’ll see no request carrying your file.</li>
+      <li>Or turn off Wi-Fi after the page loads. The tool keeps working.</li>
+    </ol>
+    <p>The source code is public under the AGPL: <a href={LINKS.github}>{LINKS.github.replace('https://', '')}</a>.</p>
+
+    <h2>What the site counts</h2>
+    <p>No cookies, no analytics scripts, no ad trackers. When the server sends a page, it adds one to a daily counter for that page. It also counts clicks on links to Mayank’s apps and visits to recipe links. These are totals per day, with no IP addresses, user identifiers or device details stored. Known bots are counted separately.</p>
+
+    <h2>The email list</h2>
+    <p>If you sign up to hear when the disk cleaner launches, HelpyTools stores your email address and the date. It is used once, for that launch email, which will include a way to unsubscribe. It is never sold or shared.</p>
+
+    <h2>Your settings</h2>
+    <p>Your kit, recent tools, sidebar choice and theme are saved in your browser’s local storage, on this device only.</p>
+
+    <h2>Contact</h2>
+    <p>Questions: <a href={LINKS.x}>@mayank0324 on X</a>.</p>
+    <p class="muted mono" style="font-size:13px">Last updated 2 December 2026.</p>
+  </article>
+  <style>
+    .prose { max-width: 760px; display: flex; flex-direction: column; gap: 16px; }
+    .prose h1 { font-size: clamp(34px, 5vw, 48px); margin-top: 12px; }
+    .prose h2 { font-size: 22px; margin-top: 24px; }
+    .prose p, .prose li { color: var(--ink-2); font-size: 16.5px; }
+    .prose ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  </style>
+</Base>

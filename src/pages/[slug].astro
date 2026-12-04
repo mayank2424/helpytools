@@ -1,0 +1,118 @@
+---
+import { SITE } from '../data/site';
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import Loader from '../components/Loader.astro';
+import { ALL_TOOLS, relatedTools } from '../tools/registry';
+import { categoryById } from '../tools/categories';
+import { appById } from '../data/apps';
+import type { ToolMeta } from '../kit/types';
+import { toolBySlug } from '../tools/registry';
+
+export function getStaticPaths() {
+  return ALL_TOOLS.map((t) => ({ params: { slug: t.slug }, props: { tool: t } }));
+}
+const { tool } = Astro.props as { tool: ToolMeta };
+const cat = categoryById(tool.category);
+const related = relatedTools(tool, 6);
+const app = tool.related && tool.related !== 'cleaner' ? appById(tool.related) : undefined;
+const url = `${SITE.url}/${tool.slug}`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: tool.name, url, description: tool.summary, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (runs in the browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: 'Mayank Gupta', url: 'https://mayankbuilds.com' } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: cat.name, item: `${SITE.url}/${cat.id}` },
+    { '@type': 'ListItem', position: 3, name: tool.name, item: url } ] },
+  ...(tool.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: tool.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
+];
+const metaJson = JSON.stringify(tool).replace(/</g, '\\u003c');
+const baseTool = tool.base ? toolBySlug(tool.base) : undefined;
+---
+<Base title={tool.name} description={tool.summary} path={`/${tool.slug}`} tool={tool.slug} ogImage={tool.hidden ? undefined : `/og/${tool.slug}.png`} noindex={tool.hidden} jsonLd={jsonLd}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><a href={`/${cat.id}`}>{cat.name}</a><span aria-hidden="true">/</span><span aria-current="page">{tool.name}</span></nav>
+    <div class="tool-layout">
+    <header class="tool-head">
+      <div class="tool-head__intro">
+        <h1>{tool.name}</h1>
+        <p class="lede">{tool.summary}</p>
+        <div class="trust" aria-label="Privacy">
+          <span>Runs in your browser</span>
+          <span>Nothing uploaded</span>
+          {tool.engine ? <span>One-time {tool.engine.approxMB} MB engine</span> : <span>Works offline</span>}
+        </div>
+      </div>
+      <div class="tool-actions">
+        <button class="pin-btn fav-btn" type="button" data-fav aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+          <span data-fav-label>Add to favourites</span>
+        </button>
+        <button class="pin-btn" type="button" data-pin aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M8 3h8l-1 6 3 3v2H6v-2l3-3-1-6Z" /></svg>
+          <span data-pin-label>Pin to your kit</span>
+        </button>
+      </div>
+    </header>
+    <aside class="tool-rail" aria-label="Guide">
+      {tool.steps.length > 0 && (
+        <details class="steps" open data-tool-how>
+          <summary class="steps__label">
+            <h2 id="how">How it works</h2>
+            <span class="steps__n">{tool.steps.length} steps</span>
+            <svg class="steps__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </summary>
+          <ol class="steps__list" style={`--n:${tool.steps.length}`}>{tool.steps.map((s, i) => <li><span class="steps__dot" aria-hidden="true">{i + 1}</span><span class="steps__txt">{s}</span></li>)}</ol>
+        </details>
+      )}
+      <script is:inline src="/how.js"></script>
+      <nav class="rail-jump" aria-label="On this page">
+        <p class="rail-jump__title">On this page</p>
+        {tool.faq.length > 0 && <a href="#faq">Questions <span>{tool.faq.length}</span></a>}
+        {related.length > 0 && <a href="#related">Related tools <span>{related.length}</span></a>}
+        <a href={`/${cat.id}`}>All {cat.name} tools</a>
+      </nav>
+    </aside>
+    <div class="tool-main">
+    <div class="chain" data-chain hidden></div>
+    {tool.browsers && <p class="notice" style="margin-bottom:16px">{tool.browsers.note}</p>}
+    {baseTool && <p class="built-on muted">Set up for this job. It runs on <a href={`/${baseTool.slug}`}>{baseTool.name}</a>, where every option is there to change.</p>}
+    <div class="tool-body" data-tool-shell>
+      <div class="tool-root" data-tool-root aria-busy="true"><Loader name={tool.name} /><noscript><p class="notice">This tool runs in your browser and needs JavaScript turned on. The explanation below works without it.</p></noscript></div>
+      <p class="notice notice--err" data-tool-error role="alert" hidden></p>
+      <section class="tool-result" data-tool-result hidden aria-label="Result"></section>
+      <section data-tool-statement hidden aria-label="Statement"></section>
+    </div>
+
+    {app && (
+      <section class="section" aria-label={`From the maker: ${app.name}`}>
+        <div class="app-card">
+          <div class="stack" style="gap:6px;max-width:60ch">
+            <p class="mono" style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase">From the maker of HelpyTools</p>
+            <h2 style="font-size:24px">{app.name}: {app.what.charAt(0).toLowerCase() + app.what.slice(1)}</h2>
+            <p>{app.price}. Made by the same person as this site.</p>
+          </div>
+          <a class="btn" href={`/go/${app.id}`}>See {app.name}</a>
+        </div>
+      </section>
+    )}
+
+    {tool.faq.length > 0 && (
+      <section class="section" aria-labelledby="faq">
+        <div class="section__head"><h2 id="faq">Questions</h2></div>
+        <div class="faq">{tool.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+      </section>
+    )}
+
+    </div>
+    </div>
+
+    {related.length > 0 && (
+      <section class="section" aria-labelledby="related">
+        <div class="section__head"><h2 id="related">Related tools</h2><a class="mono" style="font-size:14px" href={`/${cat.id}`}>All {cat.name.toLowerCase()} tools</a></div>
+        <div class="tool-grid">{related.map((t) => <ToolCard tool={t} />)}</div>
+      </section>
+    )}
+  </div>
+  <script type="application/json" id="tool-meta" set:html={metaJson} />
+  <script>import '../kit/page';</script>
+</Base>

@@ -1,0 +1,6 @@
+#!/bin/sh
+# diskdebt installer, served from https://helpytools.site/diskdebt/install
+# diskdebt has not been released yet. This placeholder installs nothing and changes nothing.
+echo "diskdebt is not released yet."
+echo "Follow @mayank0324 on X or see https://helpytools.site/diskdebt to hear when it is."
+exit 1

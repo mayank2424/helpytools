@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Mascot from '../components/Mascot.astro';
+import ToolCard from '../components/ToolCard.astro';
+import Passport from '../components/Passport.astro';
+import { toolBySlug } from '../tools/registry';
+import { QUICK_ACTIONS } from '../data/featured';
+
+const starters = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slice(0, 4) as NonNullable<ReturnType<typeof toolBySlug>>[];
+---
+<Base title="Pinned and favourite tools" description="The tools you pinned to your kit and starred as favourites, saved in this browser only." path="/pinned" ogImage="/og/pinned.png" noindex>
+  <section class="wrap pinned">
+    <header class="pinned__head">
+      <Mascot size={92} mood="wink" />
+      <div>
+        <h1>Your tools</h1>
+        <p class="muted">Pinned tools open with keys 1 to 9 from any page. Favourites keep everything else you like close. Both live in this browser only.</p>
+      </div>
+    </header>
+
+    <section class="pinned__group" aria-labelledby="pinned-kit">
+      <div class="pinned__bar"><h2 id="pinned-kit">Pinned <span class="pinned__n" data-n-kit>0</span></h2><span class="muted pinned__hint">up to 9</span></div>
+      <ul class="pgrid" data-list-kit></ul>
+      <div class="pempty" data-empty-kit>
+        <Mascot size={64} mood="sleepy" />
+        <p><strong>Nothing pinned yet.</strong> Open a tool and press “Pin to your kit”. It gets a number key.</p>
+      </div>
+    </section>
+
+    <section class="pinned__group" aria-labelledby="pinned-favs">
+      <div class="pinned__bar"><h2 id="pinned-favs">Favourites <span class="pinned__n" data-n-favs>0</span></h2></div>
+      <ul class="pgrid" data-list-favs></ul>
+      <div class="pempty" data-empty-favs>
+        <Mascot size={64} mood="sleepy" />
+        <p><strong>No favourites yet.</strong> Tap the heart on any tool page to keep it here.</p>
+      </div>
+    </section>
+
+    <Passport />
+
+    <section class="pinned__group" aria-labelledby="pinned-recent" data-group-recent hidden>
+      <div class="pinned__bar"><h2 id="pinned-recent">Recently used</h2></div>
+      <ul class="pgrid" data-list-recent></ul>
+    </section>
+
+    <section class="pinned__group" aria-labelledby="pinned-start">
+      <div class="pinned__bar"><h2 id="pinned-start">Good ones to start with</h2></div>
+      <div class="tool-grid">{starters.map((t) => <ToolCard tool={t} />)}</div>
+    </section>
+  </section>
+</Base>
+
+<script>
+  import { initPinned } from '../kit/pinned';
+  initPinned();
+</script>
+
+<style>
+  .pinned { padding-top: 40px; padding-bottom: 64px; display: flex; flex-direction: column; gap: 40px; }
+  .pinned__head { display: flex; align-items: center; gap: 22px; }
+  .pinned__head h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.03em; }
+  .pinned__head p { max-width: 60ch; margin-top: 6px; }
+  .pinned__bar { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .pinned__bar h2 { font-size: 22px; letter-spacing: -0.015em; display: inline-flex; align-items: center; gap: 10px; }
+  .pinned__n { font: 600 13px/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+  .pinned__hint { font-size: 13px; }
+  .pempty { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border: 1.5px dashed var(--line-strong); border-radius: var(--radius-l); background: var(--surface); }
+  .pempty p { color: var(--ink-2); }
+  @media (max-width: 640px) { .pinned__head { flex-direction: column; align-items: flex-start; } }
+</style>

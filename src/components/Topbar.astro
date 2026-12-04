@@ -1,0 +1,79 @@
+---
+/**
+ * Desktop top bar (1024 px and up). Left: where you are and a quiet note about the page (nothing leaves the tab,
+ * or the one-time engine a tool needs). Right: search, the home view switch (Tools or Chat, home only) or Ask Helpy,
+ * the language menu, your pinned tools, privacy and the theme.
+ */
+import Icon from './Icon.astro';
+import { ROLES } from '../data/roles';
+import { categoryById } from '../tools/categories';
+import { TOOLS, toolBySlug } from '../tools/registry';
+import { CATEGORIES } from '../tools/categories';
+import { QUICK_ACTIONS, TOP_BY_CATEGORY } from '../data/featured';
+import { compatible } from '../kit/chain';
+
+interface Props { path: string; tool?: string }
+const { path, tool } = Astro.props;
+const t = tool ? toolBySlug(tool) : undefined;
+const cat = t ? categoryById(t.category) : CATEGORIES.find((c) => path === `/${c.id}`);
+const PAGES: Record<string, string> = { '/pinned': 'Your tools', '/privacy': 'Privacy', '/chain': 'Chains', '/search': 'Search', '/for': 'By profession', ...Object.fromEntries(ROLES.map((r) => [`/for/${r.id}`, `For ${r.plural}`])) };
+const here = t?.name ?? (cat ? undefined : PAGES[path]);
+const home = path === '/';
+// A quiet line of useful context instead of more links: what this page needs and that nothing leaves the tab.
+const note = t?.engine ? `${t.engine.approxMB} MB engine, then offline` : home ? 'Runs in your browser · nothing is uploaded' : 'Runs in this tab · nothing uploaded';
+---
+<header class="topbar">
+  <div class="topbar__left">
+  {!home && <nav class="topbar__crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
+      {cat && <li><a href={`/${cat.id}`} aria-current={!t ? 'page' : undefined} style={`--c: var(--cat-${cat.id})`}><span class="topbar__dot" aria-hidden="true"></span>{cat.nav}</a></li>}
+      {here && <li><span aria-current="page">{here}</span></li>}
+    </ol>
+  </nav>}
+  <p class="topbar__note"><Icon name="lock" /><span>{note}</span></p>
+  </div>
+  {home && <div class="tmode tmode--center" role="group" aria-label="Home view">
+        <span class="tmode__thumb" aria-hidden="true"></span>
+        <button type="button" class="tmode__btn" data-home-mode="classic" aria-pressed="true"><Icon name="grid" /><span>Tools</span></button>
+        <button type="button" class="tmode__btn" data-home-mode="chat" aria-pressed="false"><Icon name="sparkle" /><span>Chat</span></button>
+      </div>}
+  <div class="topbar__actions">
+    <button class="topbar__search" type="button" data-open-palette aria-label="Search tools (Command K)">
+      <Icon name="search" /><span>Search tools</span><kbd>⌘K</kbd>
+    </button>
+    {!home && !t && (
+      <button class="topbar__btn topbar__ask" type="button" data-ask-toggle aria-expanded="false" aria-controls="ask">
+        <Icon name="sparkle" /><span>Ask Helpy</span>
+      </button>
+    )}
+    <button class="topbar__btn topbar__install" type="button" data-install hidden>
+      <Icon name="install" /><span>Install app</span>
+    </button>
+    <details class="lang" data-lang>
+      <summary class="topbar__btn lang__btn" aria-label="Language: English"><Icon name="globe" /><span>EN</span></summary>
+      <div class="lang__menu" role="group" aria-label="Language">
+        <p class="lang__item is-on"><span>English</span><Icon name="check" /></p>
+        <p class="lang__item is-soon" aria-disabled="true"><span lang="hi">हिन्दी</span><span class="lang__soon">Coming soon</span></p>
+        <p class="lang__item is-soon" aria-disabled="true"><span lang="es">Español</span><span class="lang__soon">Coming soon</span></p>
+      </div>
+    </details>
+    <a class="topbar__btn" href="/pinned" aria-current={path === '/pinned' ? 'page' : undefined}>
+      <Icon name="heart" /><span>Pinned</span><span class="topbar__count" data-pinned-count hidden>0</span>
+    </a>
+    <a class="topbar__btn topbar__icon" href="/privacy" aria-current={path === '/privacy' ? 'page' : undefined} aria-label="Privacy" title="Privacy: nothing leaves your device">
+      <Icon name="shield" />
+    </a>
+    <button class="topbar__btn topbar__icon" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+      <Icon name="moon" class="ico i-moon" /><Icon name="sun" class="ico i-sun" />
+    </button>
+  </div>
+</header>
+<script>
+  // The language menu closes on a click outside it or on Escape.
+  const lang = document.querySelector<HTMLDetailsElement>('[data-lang]');
+  if (lang) {
+    document.addEventListener('click', (e) => { if (lang.open && !lang.contains(e.target as Node)) lang.open = false; });
+    lang.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lang.open) { lang.open = false; lang.querySelector('summary')?.focus(); } });
+  }
+</script>

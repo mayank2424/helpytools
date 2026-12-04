@@ -1,0 +1,7 @@
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: true
+  onnxruntime-node: false
+  protobufjs: false
+  tesseract.js: false

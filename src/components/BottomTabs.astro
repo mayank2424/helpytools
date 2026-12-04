@@ -1,0 +1,64 @@
+---
+/**
+ * Phone and tablet navigation (under 1024 px): a slim top bar, a thumb-reachable tab bar
+ * (Home, Browse, Search, Pinned, More) and the three sheets it opens. kit/nav.ts wires the sheets.
+ */
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import CatIcon from './CatIcon.astro';
+import { CATEGORIES } from '../tools/categories';
+import { categoryCounts, toolBySlug } from '../tools/registry';
+import { LINKS } from '../data/apps';
+
+interface Props { path: string; tool?: string }
+const { path, tool } = Astro.props;
+const counts = categoryCounts();
+const cats = CATEGORIES.filter((c) => counts[c.id] > 0);
+const current = tool ? toolBySlug(tool)?.category : cats.find((c) => path === `/${c.id}`)?.id;
+---
+<header class="mbar">
+  <Logo size={30} />
+  <div class="mbar__icons">
+    <button class="icon-btn" type="button" data-open-palette aria-label="Search tools"><Icon name="search" /></button>
+    <button class="icon-btn" type="button" data-install hidden aria-label="Install HelpyTools as an app"><Icon name="install" /></button>
+    <button class="icon-btn" type="button" data-ask-toggle aria-expanded="false" aria-controls="ask" aria-label="Ask Helpy"><Icon name="sparkle" /></button>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"><Icon name="moon" class="ico i-moon" /><Icon name="sun" class="ico i-sun" /></button>
+    <button class="icon-btn" type="button" data-tray-open aria-haspopup="dialog" aria-label="Open the tray">
+      <Icon name="tray" /><span class="icon-btn__badge" data-tray-count hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Quick navigation">
+  <a class="tabs__btn" href="/" aria-current={path === '/' ? 'page' : undefined}><Icon name="home" /><span>Home</span></a>
+  <button class="tabs__btn" type="button" data-sheet="browse" aria-haspopup="dialog" aria-current={current ? 'true' : undefined}><Icon name="grid" /><span>Browse</span></button>
+  <button class="tabs__btn" type="button" data-open-palette><Icon name="search" /><span>Search</span></button>
+  <a class="tabs__btn" href="/pinned" aria-current={path === '/pinned' ? 'page' : undefined}><Icon name="heart" /><span>Pinned</span></a>
+  <button class="tabs__btn" type="button" data-sheet="more" aria-haspopup="dialog"><Icon name="dots" /><span>More</span></button>
+</nav>
+
+<dialog id="sheet-browse" class="msheet" aria-labelledby="sheet-browse-title">
+  <div class="msheet__box">
+    <div class="msheet__head"><h2 id="sheet-browse-title">Browse tools</h2><form method="dialog"><button class="btn btn--ghost btn--sm">Close</button></form></div>
+    <ul class="msheet__cats">
+      {cats.map((c) => (
+        <li><a class="mcat" href={`/${c.id}`} style={`--c: var(--cat-${c.id}); --c-soft: var(--cat-${c.id}-soft)`} aria-current={current === c.id ? 'page' : undefined}>
+          <span class="mcat__ico"><CatIcon id={c.id} size={26} /></span><span class="mcat__name">{c.nav}</span><span class="mcat__count">{counts[c.id]}<span class="sr-only"> tools</span></span>
+        </a></li>
+      ))}
+    </ul>
+  </div>
+</dialog>
+
+<dialog id="sheet-more" class="msheet" aria-labelledby="sheet-more-title">
+  <div class="msheet__box">
+    <div class="msheet__head"><h2 id="sheet-more-title">More</h2><form method="dialog"><button class="btn btn--ghost btn--sm">Close</button></form></div>
+    <div class="msheet__links">
+      <a class="side__link" href="/chain"><Icon name="chain" /><span>Chains</span></a>
+      <button class="side__link" type="button" data-tray-open aria-haspopup="dialog"><Icon name="tray" /><span>The tray</span></button>
+      <button class="side__link" type="button" data-theme-toggle aria-label="Switch theme"><Icon name="moon" class="ico i-moon" /><Icon name="sun" class="ico i-sun" /><span>Theme</span></button>
+      <a class="side__link" href="/privacy"><Icon name="shield" /><span>Privacy</span></a>
+      <a class="side__link" href={LINKS.github}><Icon name="github" /><span>Open source</span></a>
+    </div>
+  </div>
+</dialog>

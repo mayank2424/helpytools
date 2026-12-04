@@ -1,0 +1,56 @@
+---
+import { SITE } from '../../data/site';
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import CatIcon from '../../components/CatIcon.astro';
+import { ROLES, type Role } from '../../data/roles';
+import { toolBySlug } from '../../tools/registry';
+
+export function getStaticPaths() {
+  return ROLES.map((r) => ({ params: { role: r.id }, props: { role: r } }));
+}
+const { role } = Astro.props as { role: Role };
+const tool = (s: string) => toolBySlug(s)!;
+const count = new Set(role.jobs.flatMap((j) => j.tools)).size;
+const title = `Free tools for ${role.plural}: ${role.headline}`;
+const description = `${count} free tools for ${role.plural}. ${role.tagline} Everything runs in your browser, so nothing is uploaded.`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `${SITE.url}/for/${role.id}` },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'By profession', item: `${SITE.url}/for` },
+    { '@type': 'ListItem', position: 3, name: role.name, item: `${SITE.url}/for/${role.id}` } ] },
+];
+---
+<Base title={title} description={description} path={`/for/${role.id}`} ogImage={`/og/for-${role.id}.png`} jsonLd={jsonLd}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><a href="/for">By profession</a><span aria-hidden="true">/</span><span aria-current="page">{role.name}</span></nav>
+    <header class="role-head" data-role-id={role.id} style={`--c: var(--cat-${role.category}); --c-soft: var(--cat-${role.category}-soft)`}>
+      <span class="role-head__glyph"><CatIcon id={role.category} size={40} /></span>
+      <div>
+        <p class="role-head__eyebrow">Toolkit for {role.plural}</p>
+        <h1>{role.headline}</h1>
+        <p class="lede">{role.tagline}</p>
+        <p class="role-head__meta">{count} tools · all free · nothing uploaded</p>
+      </div>
+      <nav class="role-switch" aria-label="Other professions">
+        {ROLES.map((r) => <a href={`/for/${r.id}`} aria-current={r.id === role.id ? 'page' : undefined}>{r.name}</a>)}
+      </nav>
+    </header>
+    <nav class="role-jobs" aria-label="Jobs on this page">
+      {role.jobs.map((j, i) => <a href={`#job-${i + 1}`}><span>{i + 1}</span>{j.title}</a>)}
+    </nav>
+    {role.jobs.map((j, i) => (
+      <section class="role-sec" aria-labelledby={`job-${i + 1}`}>
+        <div class="role-sec__head"><h2 id={`job-${i + 1}`}>{j.title}</h2><p>{j.blurb}</p></div>
+        <div class="tool-grid">{j.tools.map((s) => <ToolCard tool={tool(s)} />)}</div>
+      </section>
+    ))}
+    <p class="role-ask">Missing a tool for your work? <a href="https://github.com/mayank2424/helpytools/issues/new/choose">Ask for it</a> and say what job it should do.</p>
+  </div>
+</Base>
+<script>
+  // Opening a profession's page remembers it, so the home page shows that toolkit first.
+  const id = document.querySelector<HTMLElement>('[data-role-id]')?.dataset.roleId;
+  try { if (id) localStorage.setItem('helpytools:role', id); } catch { /* private mode */ }
+</script>

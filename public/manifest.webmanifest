@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "HelpyTools",
+  "short_name": "HelpyTools",
+  "description": "The helpful toolkit for every file. Free tools that run in your browser, so your files never leave your device.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#F6F7F9",
+  "theme_color": "#2B4BD6",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Your tools", "url": "/pinned", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Merge PDFs", "url": "/merge-pdf", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Compress images", "url": "/compress-image", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

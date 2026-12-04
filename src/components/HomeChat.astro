@@ -1,0 +1,71 @@
+---
+/**
+ * The home page hero: Ask Helpy as a chat, the way AI apps open. Type what you need or drop a file, see matching
+ * tools as you type, and get an answer with tools to open. Fully offline: kit/home-chat.ts matches words and file
+ * types against the tool list, there is no AI model and nothing is uploaded.
+ */
+import Icon from './Icon.astro';
+import Mascot from './Mascot.astro';
+import TrustBadge from './TrustBadge.astro';
+
+// Starter prompts: each one is a plain request a real tool here answers.
+const starters = [
+  ['Make my PDF smaller', 'pdf'],
+  ['Turn iPhone photos into JPG', 'image'],
+  ['Remove a photo background', 'image'],
+  ['Trim a video', 'video'],
+  ['Count words in my essay', 'text'],
+  ['I am a designer, what can I use?', 'image'],
+] as const;
+const hints = ['Shrink a PDF for an upload form', 'Turn HEIC photos into JPG', 'Cut the start off a song', 'Photo for a passport form', 'Format some JSON'];
+---
+<section class="wrap hchat" data-chat aria-labelledby="hchat-title">
+  <div class="hchat__hello">
+    <div class="hchat__helpy">
+      <span class="hchat__burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <Mascot size={64} class="hchat__mascot" />
+      <p class="hchat__hi" data-chat-hi aria-hidden="true">Hi, I am Helpy!</p>
+    </div>
+    <TrustBadge />
+    <h2 id="hchat-title" class="hchat__title">What do you need done today?</h2>
+    <p class="hchat__sub">Ask Helpy in plain words or drop a file. It picks the right tool, and everything runs in this tab.</p>
+  </div>
+
+  <div class="hchat__thread" data-chat-thread hidden>
+    <div class="hchat__threadbar">
+      <span class="hchat__threadname"><Mascot size={22} />Helpy</span>
+      <button class="hchat__new" type="button" data-chat-reset><Icon name="plus" />New chat</button>
+    </div>
+    <div class="hchat__log" data-chat-log role="log" aria-live="polite" aria-label="Conversation with Helpy"></div>
+  </div>
+
+  <form class="hchat__box" data-chat-form>
+    <div class="hchat__over" aria-hidden="true"><Icon name="file" />Drop to ask Helpy</div>
+    <div class="hchat__files" data-chat-files hidden></div>
+    <label class="sr-only" for="hchat-q">Ask Helpy what you need</label>
+    <textarea id="hchat-q" rows="1" data-chat-q autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder={hints[0]} data-hints={JSON.stringify(hints)}></textarea>
+    <div class="hchat__bar">
+      <label class="hchat__tool" title="Add files">
+        <Icon name="plus" /><span class="sr-only">Add files</span>
+        <input type="file" multiple class="sr-only" data-chat-input />
+      </label>
+      <button class="hchat__tool" type="button" data-chat-paste title="Paste a file or text"><Icon name="paste" /><span class="sr-only">Paste</span></button>
+      <span class="hchat__hint"><span class="kb-only"><kbd>Enter</kbd> to send · <kbd>/</kbd> to type · </span>drop files anywhere here</span>
+      <button class="hchat__send" type="submit" data-chat-send disabled aria-label="Send"><Icon name="send" /></button>
+    </div>
+  </form>
+
+  <div class="hchat__live" data-chat-live hidden aria-live="polite"></div>
+
+  <ul class="hchat__starters" aria-label="Try asking">
+    {starters.map(([t, c]) => (
+      <li><button type="button" class="hchat__starter" data-chat-prompt={t} style={`--c: var(--cat-${c}); --c-soft: var(--cat-${c}-soft)`}><span class="hchat__dot" aria-hidden="true"></span>{t}</button></li>
+    ))}
+  </ul>
+  <p class="hchat__trust"><Icon name="lock" />Helpy runs on your device. Your words and files never leave this tab.</p>
+  <template data-chat-avatar><Mascot size={30} /></template>
+</section>
+<script>
+  import { initHomeChat } from '../kit/home-chat';
+  initHomeChat();
+</script>

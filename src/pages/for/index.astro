@@ -1,0 +1,44 @@
+---
+import { SITE } from '../../data/site';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Mascot from '../../components/Mascot.astro';
+import RoleCards from '../../components/RoleCards.astro';
+import { ROLES } from '../../data/roles';
+const tools = new Set(ROLES.flatMap((r) => r.jobs.flatMap((j) => j.tools))).size;
+const jobs = ROLES.reduce((n, r) => n + r.jobs.length, 0);
+const description = `Free toolkits for designers, developers, DevRel, filmmakers, content creators and students: ${tools} tools grouped by the jobs you do. Everything runs in your browser, so nothing is uploaded.`;
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Toolkits by profession', description, url: `${SITE.url}/for` }];
+---
+<Base title="Toolkits by profession: free tools for the work you do" description={description} path="/for" ogImage="/og/for.png" jsonLd={jsonLd}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><span aria-current="page">By profession</span></nav>
+    <header class="forhero">
+      <div class="forhero__copy">
+        <p class="roles__eyebrow"><Icon name="sparkle" />Toolkits by profession</p>
+        <h1>One free toolkit for the work you do.</h1>
+        <p class="lede">Other tool sites sort by file type. HelpyTools also sorts by your job: pick your profession and get the tools for the things you do every week, in the order you need them.</p>
+        <ul class="forhero__stats" aria-label="In numbers">
+          <li><strong>{ROLES.length}</strong><span>professions</span></li>
+          <li><strong>{jobs}</strong><span>everyday jobs</span></li>
+          <li><strong>{tools}</strong><span>tools inside</span></li>
+          <li><strong>0</strong><span>files uploaded</span></li>
+        </ul>
+      </div>
+      <div class="forhero__art" aria-hidden="true">
+        <Mascot size={132} />
+        {ROLES.map((r, i) => <span class={`forhero__chip forhero__chip--${i + 1}`} style={`--c: var(--cat-${r.category}); --c-soft: var(--cat-${r.category}-soft)`}>{r.name}</span>)}
+      </div>
+    </header>
+    <RoleCards rich />
+    <section class="forhow" aria-labelledby="forhow-title">
+      <h2 id="forhow-title">How a toolkit works</h2>
+      <ol>
+        <li><strong>Pick your work.</strong> Each toolkit is grouped by jobs, like "Record a demo" or "Hand in work".</li>
+        <li><strong>Open a tool.</strong> It runs in this tab. Files are read on your device and never sent anywhere.</li>
+        <li><strong>Keep going.</strong> Send the result straight to the next tool, or pin the ones you use most.</li>
+      </ol>
+    </section>
+    <p class="role-ask">Is your profession missing, or a tool you need? <a href="https://github.com/mayank2424/helpytools/issues/new/choose">Ask for it</a> and say what job it should do.</p>
+  </div>
+</Base>

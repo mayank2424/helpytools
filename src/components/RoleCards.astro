@@ -1,0 +1,34 @@
+---
+/**
+ * The six profession cards. On home they are a picker (the choice is remembered); with `links` they open the
+ * toolkit page; with `rich` they also list the jobs and a few tools, for the all professions page.
+ */
+import CatIcon from './CatIcon.astro';
+import { ROLES } from '../data/roles';
+import { toolBySlug } from '../tools/registry';
+interface Props { links?: boolean; rich?: boolean }
+const { links = false, rich = false } = Astro.props;
+---
+<ul class:list={['roles__grid', { 'roles__grid--rich': rich }]}>
+  {ROLES.map((r) => {
+    const n = new Set(r.jobs.flatMap((j) => j.tools)).size;
+    const style = `--c: var(--cat-${r.category}); --c-soft: var(--cat-${r.category}-soft)`;
+    if (rich) return (
+      <li><article class="rolex" style={style}>
+        <header class="rolex__head">
+          <span class="rolec__glyph"><CatIcon id={r.category} size={30} /></span>
+          <div><h2 class="rolex__name"><a href={`/for/${r.id}`}>For {r.plural}</a></h2><p class="rolex__n">{n} tools in 4 jobs</p></div>
+        </header>
+        <p class="rolex__line">{r.headline}</p>
+        <ul class="rolex__jobs">{r.jobs.map((j, i) => <li><a href={`/for/${r.id}#job-${i + 1}`}>{j.title}</a></li>)}</ul>
+        <p class="rolex__label">Popular in this toolkit</p>
+        <ul class="rolex__tools">{r.top.slice(0, 4).map((s) => <li><a href={`/${s}`}><span class="hchat__dot" aria-hidden="true"></span>{toolBySlug(s)!.name}</a></li>)}</ul>
+        <a class="rolex__go" href={`/for/${r.id}`} aria-label={`Open the toolkit for ${r.plural}`}>Open toolkit<span aria-hidden="true"> →</span></a>
+      </article></li>
+    );
+    const inner = <><span class="rolec__glyph"><CatIcon id={r.category} size={28} /></span><span class="rolec__name">{r.name}</span><span class="rolec__line">{r.jobs.slice(0, 3).map((j) => j.title).join(' · ')}</span><span class="rolec__n">{n} tools<span aria-hidden="true"> →</span></span></>;
+    return <li>{links
+      ? <a class="rolec" href={`/for/${r.id}`} style={style}>{inner}</a>
+      : <button class="rolec" type="button" data-role={r.id} aria-pressed="false" style={style}>{inner}</button>}</li>;
+  })}
+</ul>

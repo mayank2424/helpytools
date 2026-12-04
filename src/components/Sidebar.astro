@@ -1,0 +1,90 @@
+---
+/**
+ * Desktop navigation (1024 px and up): a 248 px sidebar that collapses to an icon rail.
+ * Top: logo and collapse (search lives in the top bar). Then Home, Pinned and Chains, Recently used, Your kit, every tool section,
+ * and the tray and source links at the bottom. Lists that depend on this browser
+ * (recent, kit) are filled in by kit/nav.ts and kit/global.ts.
+ */
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import CatIcon from './CatIcon.astro';
+import { CATEGORIES, type CategoryId } from '../tools/categories';
+import { toolsIn, toolBySlug, categoryCounts } from '../tools/registry';
+import { TOP_BY_CATEGORY } from '../data/featured';
+import { LINKS } from '../data/apps';
+
+interface Props { path: string; tool?: string }
+const { path, tool } = Astro.props;
+const counts = categoryCounts();
+const cats = CATEGORIES.filter((c) => counts[c.id] > 0);
+const current = tool ? toolBySlug(tool)?.category : cats.find((c) => path === `/${c.id}`)?.id;
+const topFor = (id: CategoryId) => {
+  const picks = TOP_BY_CATEGORY[id].map(toolBySlug).filter((t) => t && !t.hidden) as NonNullable<ReturnType<typeof toolBySlug>>[];
+  const rest = toolsIn(id).filter((t) => !picks.includes(t));
+  const list = [...picks, ...rest].slice(0, 5);
+  const here = tool ? toolBySlug(tool) : undefined;
+  return here && here.category === id && !list.includes(here) ? [...list.slice(0, 4), here] : list;
+};
+---
+<aside class="side" data-sidebar aria-label="Sidebar">
+  <div class="side__top">
+    <Logo />
+    <button class="side__toggle" type="button" data-side-toggle aria-expanded="true" aria-label="Collapse the sidebar" title="Collapse the sidebar">
+      <Icon name="sidebar" />
+    </button>
+  </div>
+
+  <nav class="side__group" aria-label="Main">
+    <a class="side__link" href="/" aria-current={path === '/' ? 'page' : undefined} title="Home"><Icon name="home" /><span class="side__label">Home</span></a>
+    <a class="side__link" href="/pinned" aria-current={path === '/pinned' ? 'page' : undefined} title="Pinned and favourites"><Icon name="heart" /><span class="side__label">Pinned</span><span class="side__badge" data-pinned-count hidden>0</span></a>
+    <a class="side__link" href="/chain" aria-current={path === '/chain' ? 'page' : undefined} title="Chains"><Icon name="chain" /><span class="side__label">Chains</span></a>
+    <a class="side__link" href="/for" aria-current={path.startsWith('/for') ? 'page' : undefined} title="By profession"><Icon name="user" /><span class="side__label">By profession</span></a>
+  </nav>
+
+  <details class="side__fold side__only-open" data-fold="recent" data-side-recent hidden open>
+    <summary class="side__title side__sum"><Icon name="clock" /><span>Recently used</span><Icon name="chevron" class="ico side__chev" /></summary>
+    <ul class="side__list" data-recent-list></ul>
+    <button class="side__clear" type="button" data-recent-clear>Clear this list</button>
+  </details>
+
+  <details class="side__fold side__only-open" data-fold="kit" data-kit-group hidden open>
+    <summary class="side__title side__sum"><Icon name="pin" /><span>Your kit</span><span class="side__hint">keys 1 to 9</span><Icon name="chevron" class="ico side__chev" /></summary>
+    <ul class="side__list" data-row-list></ul>
+    <p class="side__empty" data-row-empty hidden>Pin a tool from its page to keep it here.</p>
+  </details>
+
+  <nav class="side__group" aria-label="Tool sections">
+    <h2 class="side__title side__sum"><Icon name="grid" /><span>Sections</span></h2>
+    <ul class="side__list">
+      {cats.map((c) => (
+        <li>
+          <a class="side__cat" href={`/${c.id}`} style={`--c: var(--cat-${c.id}); --c-soft: var(--cat-${c.id}-soft)`}
+             aria-current={current === c.id ? 'page' : undefined} title={c.name}>
+            <span class="side__ico"><CatIcon id={c.id} size={22} /></span>
+            <span class="side__label">{c.nav}</span>
+            <span class="side__count">{counts[c.id]}<span class="sr-only"> tools</span></span>
+          </a>
+          {current === c.id && (
+            <ul class="side__sub side__only-open">
+              {topFor(c.id).map((t) => <li><a href={`/${t.slug}`} aria-current={tool === t.slug ? 'page' : undefined}>{t.name}</a></li>)}
+              <li><a class="side__all" href={`/${c.id}`}>All {counts[c.id]} {c.nav} tools</a></li>
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="side__foot">
+    <a class="side__level side__only-open" href="/pinned#passport-title" data-side-level hidden>
+      <span class="side__lvl" data-side-lvl>1</span>
+      <span class="side__lvltext"><span data-side-lvlname>Level 1</span><span class="side__lvlbar"><span data-side-lvlfill></span></span></span>
+    </a>
+    <div class="side__footrow">
+      <button id="tray-button" class="side__link" type="button" data-tray-open aria-haspopup="dialog" aria-label="Open the tray" title="The tray">
+        <Icon name="tray" /><span class="side__label">Tray</span><span class="side__badge" data-tray-count hidden>0</span>
+      </button>
+      <a class="side__link side__gh" href={LINKS.github} title="Source code" aria-label="Source code on GitHub"><Icon name="github" /></a>
+    </div>
+  </div>
+</aside>

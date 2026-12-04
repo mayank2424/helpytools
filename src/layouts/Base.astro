@@ -1,0 +1,175 @@
+---
+import { SITE } from '../data/site';
+import MakerCard from '../components/MakerCard.astro';
+import Logo from '../components/Logo.astro';
+import Sidebar from '../components/Sidebar.astro';
+import BottomTabs from '../components/BottomTabs.astro';
+import Topbar from '../components/Topbar.astro';
+import AskHelpy from '../components/AskHelpy.astro';
+import '../styles/ledger.css';
+import '../styles/site.css';
+import { APPS, LINKS } from '../data/apps';
+import { CATEGORIES } from '../tools/categories';
+import { TOOLS, toolBySlug, categoryCounts } from '../tools/registry';
+import { QUICK_ACTIONS } from '../data/featured';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path such as "/merge-pdf". */
+  path: string;
+  ogImage?: string;
+  /** Tool slug for tool pages (enables recent tracking and drop-to-tool). */
+  tool?: string;
+  noindex?: boolean;
+  jsonLd?: unknown[];
+}
+const { title, description, path, ogImage = '/og/default.png', tool, noindex = false, jsonLd = [] } = Astro.props;
+const canonical = new URL(path, Astro.site).toString();
+const fullTitle = path === '/' ? title : `${title} · ${SITE.name}`;
+const ogUrl = new URL(ogImage, Astro.site).toString();
+const footCounts = categoryCounts();
+const SECTIONS = CATEGORIES.filter((c) => footCounts[c.id] > 0);
+const POPULAR = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slice(0, 8) as NonNullable<ReturnType<typeof toolBySlug>>[];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0F1115" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preload" href="/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/plex-mono-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/bricolage-700.woff2" as="font" type="font/woff2" crossorigin />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@mayank0324" />
+  <script is:inline src="/theme.js"></script>
+  {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+</head>
+<body data-tool={tool}>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <Sidebar path={path} tool={tool} />
+    <div class="shell__main">
+      <Topbar path={path} tool={tool} />
+      <BottomTabs path={path} tool={tool} />
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <MakerCard />
+      <div class="site-footer__top">
+        <div class="site-footer__brand">
+          <Logo size={28} />
+          <p class="muted">The helpful toolkit for the work you do. Free tools that run in your browser.</p>
+        </div>
+        <label class="game-switch">
+          <input type="checkbox" role="switch" data-game-switch checked />
+          <span class="game-switch__track" aria-hidden="true"></span>
+          <span>Levels and badges</span>
+        </label>
+      </div>
+      <div class="site-footer__groups">
+        <nav aria-label="Popular tools" class="fgroup">
+          <p class="fgroup__title">Popular</p>
+          <ul class="fgroup__chips">{POPULAR.map((t) => <li><a class="fchip-link" href={`/${t.slug}`}>{t.name}</a></li>)}</ul>
+        </nav>
+        <nav aria-label="Sections" class="fgroup">
+          <p class="fgroup__title">Sections</p>
+          <ul class="fgroup__chips">{SECTIONS.map((c) => <li><a class="fchip-link" href={`/${c.id}`} style={`--c: var(--cat-${c.id})`}><span class="fchip-link__dot" aria-hidden="true"></span>{c.nav}</a></li>)}</ul>
+        </nav>
+        <nav aria-label="HelpyTools" class="fgroup">
+          <p class="fgroup__title">HelpyTools</p>
+          <ul class="fgroup__chips">
+            <li><a class="fchip-link" href="/pinned">Your tools</a></li>
+            <li><a class="fchip-link" href="/chain">Chains</a></li>
+            <li><a class="fchip-link" href="/privacy">Privacy</a></li>
+            <li><a class="fchip-link" href={LINKS.github}>Source (AGPL)</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="More from Mayank" class="fgroup">
+          <p class="fgroup__title">From the maker</p>
+          <ul class="fgroup__chips">
+            {APPS.map((a) => <li><a class="fchip-link" href={`/go/${a.id}`}>{a.name}</a></li>)}
+            <li><a class="fchip-link" href={LINKS.site}>mayankbuilds.com</a></li>
+            <li><a class="fchip-link" href={LINKS.x} rel="me">@mayank0324</a></li>
+          </ul>
+        </nav>
+      </div>
+      <p class="site-footer__fine">Nothing you drop here is uploaded. Your levels, pins and favourites stay in this browser. {SITE.host}</p>
+    </div>
+  </footer>
+    </div>
+  </div>
+
+
+  <AskHelpy />
+  <dialog id="palette" class="palette" aria-label="Search tools">
+    <div class="palette__box">
+      <div class="palette__search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" placeholder="Search tools: compress, merge, heic, json..." aria-label="Search tools" aria-controls="palette-list" role="combobox" aria-expanded="true" autocomplete="off" spellcheck="false" />
+        <form method="dialog"><button class="btn btn--ghost btn--sm" aria-label="Close search">Esc</button></form>
+      </div>
+      <p class="palette__status muted" data-palette-status role="status"></p>
+      <ul id="palette-list" class="palette__list" role="listbox" aria-label="Tools"></ul>
+      <p class="palette__foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></p>
+    </div>
+  </dialog>
+
+  <dialog id="tray" class="sheet" aria-labelledby="tray-title">
+    <div class="sheet__box">
+      <div class="sheet__head">
+        <h2 id="tray-title">The tray</h2>
+        <form method="dialog"><button class="btn btn--ghost btn--sm" aria-label="Close the tray">Close</button></form>
+      </div>
+      <div class="sheet__body" data-tray-body></div>
+    </div>
+  </dialog>
+
+  <div id="theme-menu" class="theme-menu" popover role="menu" aria-label="Theme">
+    <p class="theme-menu__title">Theme</p>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="system"><span class="theme-sw theme-sw--system" aria-hidden="true"></span>Match my device</button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="light"><span class="theme-sw theme-sw--light" aria-hidden="true"></span>Light</button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="warm"><span class="theme-sw theme-sw--warm" aria-hidden="true"></span>Warm (default)</button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-theme="dark"><span class="theme-sw theme-sw--dark" aria-hidden="true"></span>Dark</button>
+  </div>
+
+  <dialog id="install-help" class="sheet install-help" aria-labelledby="install-help-title">
+    <div class="sheet__box">
+      <div class="sheet__head">
+        <h2 id="install-help-title">Install HelpyTools</h2>
+        <form method="dialog"><button class="btn btn--ghost btn--sm">Close</button></form>
+      </div>
+      <div class="sheet__body">
+        <p>Get HelpyTools on your home screen or Dock. It opens in its own window, and tools you have opened once keep working offline.</p>
+        <ol class="install-help__steps" data-install-steps></ol>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="drop-veil" class="drop-veil" hidden aria-hidden="true"><div class="drop-veil__box"><span class="key">↓</span> Drop to open</div></div>
+  <div id="fn-live" class="sr-only" aria-live="polite"></div>
+  <script>import '../kit/global';</script>
+</body>
+</html>

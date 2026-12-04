@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import { TOOLS } from '../tools/registry';
+const options = TOOLS.filter((t) => t.accepts && t.accepts.length).map((t) => ({ s: t.slug, n: t.name, a: t.accepts, o: t.outputs || [] }));
+const examples = [
+  { name: 'Phone photos for the web', steps: ['heic-to-jpg', 'resize-image', 'remove-exif'] },
+  { name: 'Scan to searchable PDF', steps: ['images-to-pdf', 'ocr-pdf'] },
+  { name: 'Clip to GIF', steps: ['trim-video', 'video-to-gif'] },
+].map((e) => ({ ...e, ok: e.steps.every((s) => options.some((o) => o.s === s)) })).filter((e) => e.ok);
+---
+<Base title="Chains: run tools one after another" description="Build a recipe of HelpyTools tools that pass files from one step to the next, then share the recipe as a link. Files never leave your device." path="/chain" ogImage="/og/chain.png">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><span aria-current="page">Chains</span></nav>
+    <header class="tool-head"><div style="min-width:0">
+      <h1>Chains</h1>
+      <p class="lede">Pick tools in order. Each step hands its result to the next, with no downloading in between. Save the recipe as a link: it holds the steps, never your files.</p>
+    </div></header>
+    <div class="split">
+      <div class="panel stack">
+        <div class="field">
+          <label for="chain-add">Add a step</label>
+          <select id="chain-add" class="select">
+            <option value="">Choose a tool</option>
+            {options.map((o) => <option value={o.s}>{o.n}</option>)}
+          </select>
+        </div>
+        <ol id="chain-steps" class="chain-list" aria-label="Steps"></ol>
+        <p id="chain-warn" class="notice" hidden></p>
+        <div class="row">
+          <a id="chain-start" class="btn" href="#" aria-disabled="true">Start the chain</a>
+          <button id="chain-copy" class="btn btn--ghost" type="button" disabled>Copy recipe link</button>
+          <button id="chain-clear" class="btn btn--ghost" type="button">Clear</button>
+        </div>
+        <p id="chain-status" class="muted" role="status" style="font-size:14px"></p>
+      </div>
+      <div class="stack">
+        <p class="label">Ready-made recipes</p>
+        {examples.map((e) => (
+          <button type="button" class="panel recipe" data-recipe={e.steps.join(',')}>
+            <strong>{e.name}</strong>
+            <span class="muted mono" style="font-size:13px">{e.steps.map((s) => options.find((o) => o.s === s)?.n).join(' → ')}</span>
+          </button>
+        ))}
+        <p class="muted" style="font-size:14px">Tip: after any tool finishes, use “Send to another tool” to chain by hand.</p>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="chain-options" set:html={JSON.stringify(options).replace(/</g, '\\u003c')} />
+  <script>
+    import { parseSteps, recipeUrl, stepUrl, compatible } from '../kit/chain';
+    import { copyText } from '../kit/download';
+    type Opt = { s: string; n: string; a: string[]; o: string[] };
+    const opts: Opt[] = JSON.parse(document.getElementById('chain-options')!.textContent || '[]');
+    const by = new Map(opts.map((o) => [o.s, o]));
+    let steps = parseSteps(new URLSearchParams(location.search).get('steps')).filter((s) => by.has(s));
+    const list = document.getElementById('chain-steps')!;
+    const add = document.getElementById('chain-add') as HTMLSelectElement;
+    const start = document.getElementById('chain-start') as HTMLAnchorElement;
+    const copy = document.getElementById('chain-copy') as HTMLButtonElement;
+    const warn = document.getElementById('chain-warn')!;
+    const status = document.getElementById('chain-status')!;
+    function render() {
+      list.replaceChildren(...steps.map((s, i) => {
+        const li = document.createElement('li');
+        li.className = 'chain-item';
+        const name = document.createElement('span'); name.textContent = by.get(s)?.n || s;
+        const up = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--ghost btn--sm', textContent: '↑' });
+        up.setAttribute('aria-label', `Move ${name.textContent} up`); up.disabled = i === 0;
+        up.onclick = () => { [steps[i - 1], steps[i]] = [steps[i], steps[i - 1]]; render(); };
+        const rm = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--ghost btn--sm', textContent: 'Remove' });
+        rm.setAttribute('aria-label', `Remove ${name.textContent}`);
+        rm.onclick = () => { steps.splice(i, 1); render(); };
+        li.append(name, up, rm);
+        return li;
+      }));
+      const breaks = steps.slice(1).map((s, i) => [steps[i], s]).filter(([a, b]) => !compatible(by.get(a)?.o, by.get(b)?.a));
+      warn.hidden = !breaks.length;
+      warn.textContent = breaks.length ? `Check the order: ${by.get(breaks[0][0])?.n} makes files that ${by.get(breaks[0][1])?.n} may not open.` : '';
+      const ok = steps.length > 0;
+      start.setAttribute('aria-disabled', String(!ok));
+      start.href = ok ? stepUrl(steps, 0) : '#';
+      copy.disabled = !ok;
+      history.replaceState(null, '', ok ? `/chain?steps=${steps.join(',')}` : '/chain');
+    }
+    add.onchange = () => { if (add.value && steps.length < 12) steps.push(add.value); add.value = ''; render(); };
+    start.onclick = (e) => { if (!steps.length) e.preventDefault(); };
+    copy.onclick = async () => { status.textContent = (await copyText(recipeUrl(steps, location.origin))) ? 'Recipe link copied' : recipeUrl(steps, location.origin); };
+    document.getElementById('chain-clear')!.onclick = () => { steps = []; render(); };
+    document.querySelectorAll<HTMLButtonElement>('[data-recipe]').forEach((b) => b.onclick = () => { steps = parseSteps(b.dataset.recipe).filter((s) => by.has(s)); render(); });
+    render();
+  </script>
+  <style>
+    .chain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: c; }
+    .chain-list:empty::before { content: 'No steps yet.'; color: var(--muted); font-size: 14px; }
+    :global(.chain-item) { counter-increment: c; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); }
+    :global(.chain-item) > span { flex: 1; min-width: 0; }
+    :global(.chain-item) > span::before { content: counter(c) '. '; font-family: var(--mono); color: var(--muted); }
+    .recipe { display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer; font: inherit; color: var(--ink); }
+    .recipe:hover { border-color: var(--ink); }
+    a.btn[aria-disabled='true'] { opacity: 0.45; pointer-events: none; }
+  </style>
+</Base>

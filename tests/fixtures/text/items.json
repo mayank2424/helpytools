@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "name": "Alpha",
+    "tags": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Beta",
+    "active": true
+  }
+]

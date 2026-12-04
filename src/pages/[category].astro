@@ -1,0 +1,92 @@
+---
+import { SITE } from '../data/site';
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import CatIcon from '../components/CatIcon.astro';
+import Icon from '../components/Icon.astro';
+import { CATEGORIES, type Category } from '../tools/categories';
+import { toolsIn } from '../tools/registry';
+import { TOP_BY_CATEGORY } from '../data/featured';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { category: c.id }, props: { cat: c } }));
+}
+const { cat } = Astro.props as { cat: Category };
+const tools = toolsIn(cat.id);
+// The most used tools in this category come first, in editorial order; everything else follows A to Z.
+const popular = TOP_BY_CATEGORY[cat.id].map((s) => tools.find((t) => t.slug === s)).filter((t) => !!t) as typeof tools;
+const rest = tools.filter((t) => !popular.includes(t));
+const anyEngine = tools.some((t) => t.engine);
+const description = `${tools.length} free ${cat.name.toLowerCase()} tools that run in your browser. ${cat.blurb}`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${cat.name} tools`, description, url: `${SITE.url}/${cat.id}` },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: cat.name, item: `${SITE.url}/${cat.id}` } ] },
+];
+---
+<Base title={`${cat.name} tools`} description={description} path={`/${cat.id}`} ogImage={`/og/${cat.id}.png`} jsonLd={jsonLd}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><span aria-current="page">{cat.name}</span></nav>
+    <header class="cat-head" style={`--c: var(--cat-${cat.id}); --c-soft: var(--cat-${cat.id}-soft)`}>
+      <span class="cat-head__glyph"><CatIcon id={cat.id} size={44} /></span>
+      <h1>{cat.name}</h1>
+      <p class="lede">{cat.blurb}</p>
+      <p class="mono muted" style="font-size:13px">{tools.length} {tools.length === 1 ? 'tool' : 'tools'} · all free · nothing uploaded</p>
+      {tools.length > 1 && (
+        <div class="cat-find" role="search" data-cat-search="tools">
+          <label class="sr-only" for="cat-q">Search tools in {cat.name}</label>
+          <Icon name="search" class="ico cat-find__ico" />
+          <input id="cat-q" type="search" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search"
+                 placeholder={`Search ${tools.length} tools in ${cat.name}`} aria-describedby="cat-status" />
+          <button class="cat-find__x" type="button" data-cat-clear hidden aria-label="Clear the search"><Icon name="close" /></button>
+          <p class="sr-only" id="cat-status" aria-live="polite" data-cat-status></p>
+        </div>
+      )}
+    </header>
+    <div class="cat-empty" data-cat-empty hidden>
+      <p>No tool in {cat.name} matches “<span data-cat-q></span>”.</p>
+      <button class="btn btn--ghost" type="button" data-cat-everywhere><Icon name="search" />Search every section</button>
+    </div>
+    {tools.length === 0 && <p class="notice">Tools for this category are on the way.</p>}
+    {popular.length > 0 && (
+      <section aria-labelledby="popular" class="cat-sec" data-cat-sec>
+        <h2 id="popular" class="cat-sec__title">Most used</h2>
+        <div class="tool-grid">{popular.map((t) => <ToolCard tool={t} showCategory={false} findable />)}</div>
+      </section>
+    )}
+    {rest.length > 0 && (
+      <section aria-labelledby="all" class="cat-sec" data-cat-sec>
+        <h2 id="all" class="cat-sec__title">{popular.length ? `More ${cat.nav.toLowerCase()} tools` : 'All tools'} <span class="mono muted cat-sec__n" data-cat-count>{rest.length}</span></h2>
+        <div class="tool-grid">{rest.map((t) => <ToolCard tool={t} showCategory={false} findable />)}</div>
+      </section>
+    )}
+    {anyEngine && <p class="muted cat-note">Tools marked with an engine size use a bigger engine (for example OCR or an AI model). It downloads once, shows its size first, and then works offline.</p>}
+  </div>
+</Base>
+<script>
+  import { initCatSearch } from '../kit/cat-search';
+  initCatSearch();
+</script>
+<style>
+  .cat-head { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 20px 0 32px; padding: 28px; border-radius: 28px; background: radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--c) 22%, transparent), transparent 60%), var(--c-soft); overflow: hidden; }
+  .cat-head__glyph { display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 20px; background: var(--surface); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--c) 70%, transparent); }
+  @media (prefers-reduced-motion: no-preference) { .cat-head__glyph { animation: helpy-bob 4s ease-in-out infinite; } }
+  .cat-head h1 { font-size: clamp(34px, 5vw, 52px); letter-spacing: -0.03em; }
+  .cat-find { position: relative; display: flex; align-items: center; width: min(100%, 520px); margin-top: 6px; }
+  .cat-find input { width: 100%; height: 52px; padding: 0 48px 0 46px; border: 1px solid color-mix(in srgb, var(--c) 25%, var(--line)); border-radius: 16px; background: var(--surface); color: var(--ink); font: 500 16px/1 var(--sans); box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--c) 60%, transparent); transition: border-color .15s ease, box-shadow .15s ease; }
+  .cat-find input::placeholder { color: var(--muted); }
+  .cat-find input::-webkit-search-cancel-button { display: none; }
+  .cat-find input:focus { outline: none; border-color: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); }
+  .cat-find :global(.cat-find__ico) { position: absolute; left: 16px; width: 20px; height: 20px; color: color-mix(in srgb, var(--c) 70%, var(--ink)); pointer-events: none; }
+  .cat-find__x { position: absolute; right: 8px; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
+  .cat-find__x:hover { background: var(--surface-2); color: var(--ink); }
+  .cat-find__x[hidden] { display: none; }
+  .cat-find__x :global(.ico) { width: 18px; height: 18px; }
+  .cat-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 8px 0 48px; font-size: 16px; color: var(--ink-2); }
+  .cat-empty[hidden], .cat-sec[hidden] { display: none; }
+  .cat-sec { padding-bottom: 40px; }
+  .cat-sec__title { font-size: 20px; margin-bottom: 16px; display: flex; align-items: baseline; gap: 10px; }
+  .cat-sec__n { font-size: 13px; font-weight: 400; }
+  .cat-note { font-size: 14px; padding-bottom: 48px; max-width: 70ch; }
+</style>

@@ -1,0 +1,10 @@
+---
+/** The one loader every tool shows while its code loads. Same markup as loader() in kit/dom.ts. */
+interface Props { name: string }
+const { name } = Astro.props;
+---
+<div class="fnload" role="status" aria-live="polite">
+  <span class="fnload__keys" aria-hidden="true"><span>F1</span><span>F2</span><span>F3</span><span>F4</span></span>
+  <span class="fnload__label">Loading <strong>{name}</strong></span>
+  <span class="fnload__fine">Runs on this device. Nothing is uploaded.</span>
+</div>

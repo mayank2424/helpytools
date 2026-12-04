@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { TOOLS } from '../tools/registry';
+---
+<Base title="Search tools" description="Search every HelpyTools tool." path="/search" ogImage="/og/search.png" noindex>
+  <section class="wrap" style="padding:40px 0;display:flex;flex-direction:column;gap:16px">
+    <h1 style="font-size:36px">Search tools</h1>
+    <button class="btn" type="button" data-open-palette>Open search</button>
+    <ul class="muted" style="columns:3 220px;font-size:14px">{TOOLS.map((t) => <li><a href={`/${t.slug}`}>{t.name}</a></li>)}</ul>
+  </section>
+  <script>
+    const q = new URLSearchParams(location.search).get('q') || '';
+    const open = () => (window as unknown as { helpytools?: { openPalette(q: string): void } }).helpytools?.openPalette(q);
+    if (document.readyState === 'complete') open(); else addEventListener('load', open);
+  </script>
+</Base>

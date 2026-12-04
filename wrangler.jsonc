@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "helpytools",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    // Pages, engines (some are split into parts), the API and redirects go through the Worker. Hashed assets, fonts
+    // and OG images are served directly and get their headers from dist/_headers.
+    "run_worker_first": ["/*", "!/_astro/*", "!/fonts/*", "!/og/*"]
+  },
+  "d1_databases": [
+    // Create with: npx wrangler d1 create helpytools, then paste the id here and run
+    // npx wrangler d1 execute helpytools --remote --file worker/schema.sql
+    { "binding": "DB", "database_name": "helpytools", "database_id": "318d05c6-a21e-4365-9b48-4b7ac259ca3a" }
+  ],
+  "observability": { "enabled": true }
+  // STATS_KEY is a secret: npx wrangler secret put STATS_KEY
+}

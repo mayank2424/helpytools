@@ -1,0 +1,7 @@
+---
+import { catGlyph } from '../data/cat-glyphs';
+import type { CategoryId } from '../tools/categories';
+interface Props { id: CategoryId; size?: number }
+const { id, size = 32 } = Astro.props;
+---
+<Fragment set:html={catGlyph(id, size)} />

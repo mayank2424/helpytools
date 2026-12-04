@@ -1,0 +1,24 @@
+---
+/** Ask Helpy: an offline chat that suggests tools from what you type or drop. Behaviour in kit/ask-ui.ts (loaded on first open). */
+import Mascot from './Mascot.astro';
+import Icon from './Icon.astro';
+---
+<aside id="ask" class="ask" aria-labelledby="ask-title" hidden data-ask>
+  <header class="ask__head">
+    <Mascot size={34} />
+    <div class="ask__ttl"><h2 id="ask-title">Ask Helpy</h2><p>Works offline. Nothing you type or drop leaves this tab.</p></div>
+    <button class="ask__x" type="button" data-ask-toggle aria-label="Close Ask Helpy"><Icon name="close" /></button>
+  </header>
+  <div class="ask__log" role="log" aria-live="polite" data-ask-log></div>
+  <div class="ask__files" data-ask-files hidden></div>
+  <form class="ask__form" data-ask-form>
+    <label class="ask__attach" title="Attach files">
+      <Icon name="paste" /><span class="sr-only">Attach files</span>
+      <input type="file" multiple class="sr-only" data-ask-input />
+    </label>
+    <label class="sr-only" for="ask-q">Tell Helpy what you need</label>
+    <input id="ask-q" class="ask__q" type="text" autocomplete="off" placeholder="Make this PDF smaller…" data-ask-q />
+    <button class="ask__send" type="submit" aria-label="Send"><Icon name="arrow" /></button>
+  </form>
+  <div class="ask__veil" aria-hidden="true">Drop files for Helpy</div>
+</aside>

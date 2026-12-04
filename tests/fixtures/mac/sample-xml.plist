@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Name</key>
+	<string>Café &amp; Bar &lt;3</string>
+	<key>Count</key>
+	<integer>-42</integer>
+	<key>Big</key>
+	<integer>9007199254740993</integer>
+	<key>Ratio</key>
+	<real>0.25</real>
+	<key>Enabled</key>
+	<true/>
+	<key>Hidden</key>
+	<false/>
+	<key>Created</key>
+	<date>2026-11-30T09:15:00Z</date>
+	<key>Blob</key>
+	<data>AAEC/w==</data>
+	<key>Tags</key>
+	<array>
+		<string>one</string>
+		<string>日本</string>
+	</array>
+	<key>Nested</key>
+	<dict>
+		<key>Empty</key>
+		<array/>
+		<key>EmptyDict</key>
+		<dict/>
+	</dict>
+</dict>
+</plist>

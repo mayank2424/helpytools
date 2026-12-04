@@ -1,0 +1,78 @@
+---
+/**
+ * Levels, section stamps and badges, counted in this browser only (kit/progress.ts).
+ * Shown on the Your tools page, where people go for their own things, not on the home page.
+ */
+import CatIcon from './CatIcon.astro';
+import { BADGES } from '../kit/progress';
+import { CATEGORIES } from '../tools/categories';
+import { categoryCounts } from '../tools/registry';
+const counts = categoryCounts();
+const cats = CATEGORIES.filter((c) => counts[c.id] > 0);
+---
+<section class="passport" data-passport aria-labelledby="passport-title">
+  <div class="passport__card">
+    <div class="passport__me">
+      <p class="passport__eyebrow">Your progress</p>
+      <h2 id="passport-title" data-pp-level>Level 1</h2>
+      <div class="passport__bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" data-pp-bar><span data-pp-fill></span></div>
+      <p class="passport__sub" data-pp-sub>Finish a job in any tool to collect your first stamp.</p>
+      <p class="passport__meta"><span data-pp-jobs>0 jobs done</span><span data-pp-streak hidden></span></p>
+      <ul class="passport__badges" aria-label="Badges">
+        {Object.entries(BADGES).map(([id, name]) => <li class="medal" data-badge={id} title={name}><span class="medal__dot" aria-hidden="true">★</span><span class="sr-only" data-badge-state>{name}, not earned yet</span></li>)}
+      </ul>
+    </div>
+    <ul class="passport__stamps" aria-label="Section stamps">
+      {cats.map((c) => (
+        <li><a class="pstamp" data-stamp={c.id} href={`/${c.id}`} style={`--c: var(--cat-${c.id}); --c-soft: var(--cat-${c.id}-soft)`}>
+          <span class="pstamp__ico"><CatIcon id={c.id} size={28} /></span><span class="pstamp__name">{c.nav}</span><span class="sr-only" data-stamp-state>, not stamped yet</span>
+        </a></li>
+      ))}
+    </ul>
+  </div>
+  <ul class="passport__how">
+    <li><strong>Levels.</strong> Every job a tool finishes for you counts. More jobs, higher level.</li>
+    <li><strong>Stamps.</strong> Use a tool from a section and that section gets stamped. There are 12 to collect.</li>
+    <li><strong>Badges.</strong> Earned for milestones like your first job, ten jobs, or a seven day streak.</li>
+  </ul>
+  <p class="passport__fine muted">Counted in this browser only, never sent anywhere. Switch levels off at the bottom of any page.</p>
+</section>
+
+<script>
+  import { initPassport } from '../kit/passport';
+  initPassport();
+</script>
+
+<style>
+/* Passport: levels, section stamps and badges -------------------------------------------------------------------------------------- */
+.passport { padding-top: 8px; padding-bottom: 28px; }
+.passport[hidden] { display: none; }
+:global(html[data-game-off]) .passport { display: none; }
+.passport__card { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 28px; align-items: center; padding: 22px 24px; border-radius: 24px; border: 1px solid var(--line); background: linear-gradient(135deg, color-mix(in srgb, #7A5AF8 8%, var(--surface)), var(--surface) 55%); box-shadow: var(--shadow-1); }
+.passport__eyebrow { font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+.passport__me h2 { font-family: var(--display); font-size: 28px; letter-spacing: -0.02em; margin-top: 2px; }
+.passport__bar { height: 10px; border-radius: 5px; background: var(--surface-2); margin: 12px 0 8px; overflow: hidden; }
+.passport__bar span { display: block; height: 100%; width: 0; border-radius: 5px; background: linear-gradient(90deg, var(--accent), #7A5AF8); transition: width .8s cubic-bezier(.2,.8,.3,1); }
+.passport__sub { font-size: 14px; color: var(--ink-2); }
+.passport__meta { display: flex; gap: 12px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.passport__badges { list-style: none; margin: 12px 0 0; padding: 0; display: flex; gap: 6px; }
+.medal { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-2); color: var(--line-strong); border: 1px dashed var(--line-strong); font-size: 13px; }
+.medal.is-earned { background: #FFC94A; color: #7A4B00; border: 0; box-shadow: 0 2px 0 #E0A400; }
+.passport__stamps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.pstamp { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 14px; color: var(--muted); text-decoration: none; font-size: 12.5px; transition: background .15s ease, transform .2s cubic-bezier(.2,.8,.3,1.3); }
+.pstamp:hover { background: var(--surface-2); transform: translateY(-2px); color: var(--ink); }
+.pstamp__ico { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 2px dashed var(--line-strong); filter: grayscale(1); opacity: .45; transition: filter .3s ease, opacity .3s ease, transform .3s cubic-bezier(.2,.8,.3,1.4); }
+.pstamp.is-stamped { color: var(--ink); }
+.pstamp.is-stamped .pstamp__ico { filter: none; opacity: 1; border: 2px solid var(--c); background: var(--c-soft); transform: rotate(-8deg); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, var(--c) 50%, transparent); }
+.passport__fine { font-size: 12.5px; margin-top: 8px; }
+.passport__how { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.passport__how li { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.passport__how strong { color: var(--ink); }
+@media (max-width: 1100px) {
+  .passport__card { grid-template-columns: 1fr; }
+  .passport__how { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .passport__stamps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+</style>

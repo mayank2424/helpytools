@@ -1,0 +1,650 @@
+---
+import { SITE } from '../data/site';
+import Base from '../layouts/Base.astro';
+import CatIcon from '../components/CatIcon.astro';
+import Icon from '../components/Icon.astro';
+import NotifyForm from '../components/NotifyForm.astro';
+import Mascot from '../components/Mascot.astro';
+import HomeChat from '../components/HomeChat.astro';
+import TrustBadge from '../components/TrustBadge.astro';
+import RoleCards from '../components/RoleCards.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { ROLES } from '../data/roles';
+import { toolArt } from '../data/art';
+import { CATEGORIES } from '../tools/categories';
+import { TOOLS, toolsIn, toolBySlug, categoryCounts } from '../tools/registry';
+import { APPS, SOUNDLANE_TESTS, LINKS } from '../data/apps';
+import { QUICK_ACTIONS, TOP_BY_CATEGORY, EXAMPLES, RECIPES } from '../data/featured';
+import { PACKS } from '../data/packs';
+import { stepUrl } from '../kit/chain';
+
+type T = NonNullable<ReturnType<typeof toolBySlug>>;
+const total = TOOLS.length;
+const counts = categoryCounts();
+const live = (s: string) => { const t = toolBySlug(s); return t && !t.hidden ? t : undefined; };
+const quick = QUICK_ACTIONS.map(live).filter(Boolean).slice(0, 12) as T[];
+const cats = CATEGORIES.filter((c) => counts[c.id] > 0);
+// Recently added: the newest day's tools, most used first.
+const latestDay = TOOLS.map((t) => t.added || '').sort().at(-1) || '';
+const fresh = TOOLS.filter((t) => t.added === latestDay);
+const prio = (t: T) => { const i = [...QUICK_ACTIONS, ...Object.values(TOP_BY_CATEGORY).flat()].indexOf(t.slug); return i < 0 ? 999 : i; };
+const freshShown = [...fresh].sort((a, b) => prio(a) - prio(b) || a.name.localeCompare(b.name)).slice(0, 12);
+const dayLabel = latestDay ? new Date(`${latestDay}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+const tries = ['compress pdf', 'heic to jpg', 'remove background', 'trim video'];
+const listFor = (id: (typeof cats)[number]['id'], skip?: string) => {
+  const picks = TOP_BY_CATEGORY[id].map(live).filter((t) => t && t.slug !== skip) as T[];
+  const rest = toolsIn(id).filter((t) => !picks.includes(t) && t.slug !== skip);
+  return [...picks, ...rest].slice(0, 8);
+};
+const recipes = RECIPES.filter((r) => r.steps.every((s) => live(s)));
+const description = `Free tools for designers, developers, DevRel, filmmakers, creators and students: PDFs, images, video, audio, text and code. Everything runs in your browser, so your files never leave your device.`;
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: `${SITE.url}/`, description, potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/search?q={q}`, 'query-input': 'required name=q' } }];
+const priority = [...new Set([...QUICK_ACTIONS, ...Object.values(TOP_BY_CATEGORY).flat()])];
+const homeData = { recipes, priority };
+// The rotating word in the heading: each one is a real job a real tool here does, coloured by its section.
+const words = ([['Shrink a PDF', 'compress-pdf'], ['Trim a video', 'trim-video'], ['Resize a photo', 'resize-image'], ['Cut a song', 'trim-audio'], ['Count an essay', 'word-counter'], ['Format JSON', 'json-formatter'], ['Merge PDFs', 'merge-pdf'], ['Fix a selfie', 'image-editor']] as const)
+  .map(([w, slug]) => ({ w, tool: live(slug) })).filter((x) => x.tool) as { w: string; tool: T }[];
+const chips = [['PDF', 'pdf'], ['JPG', 'image'], ['MP4', 'video'], ['MP3', 'audio'], ['TXT', 'text'], ['JSON', 'dev']] as const;
+const packs = PACKS.filter((p) => p.steps.every((x) => live(x))).slice(0, 4);
+const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
+---
+<Base title="HelpyTools · Free tools for the work you do, all inside your browser" description={description} path="/" jsonLd={jsonLd}>
+<div class="home-grid">
+  <section class="wrap hero3" data-home-classic>
+    <div class="hero3__copy">
+      <TrustBadge />
+      <h1 class="hero3__title">
+        <span class="sr-only">Free tools for designers, developers, DevRel, filmmakers, creators and students, all inside your browser. Nothing is uploaded.</span>
+        <span aria-hidden="true" class="hero3__line">Free tools for</span>
+        <span aria-hidden="true" class="hero3__line"><span class="rot" data-rotator>
+          {ROLES.map((r, i) => <a class:list={['rot__word', { 'is-on': i === 0 }]} href={`/for/${r.id}`} tabindex="-1" style={`--c: var(--cat-${r.category})`} data-tool-name={`Tools for ${r.plural}`}>{r.word}.</a>)}
+        </span></span>
+        <span aria-hidden="true" class="hero3__line">In your <span class="hero3__shine">browser.</span></span>
+      </h1>
+      <p class="hero3__lede">PDFs. Photos. Video. Audio. Code. <strong>Pick your work</strong> and get the tools for it. No app to install and <strong>nothing is uploaded</strong>: your files stay on your device.</p>
+      <div class="hs" data-home-search>
+        <label class="sr-only" for="hs-input">Search tools</label>
+        <div class="hs__field">
+          <div class="hs__shell">
+            <div class="hs__box">
+              <Icon name="search" />
+              <input id="hs-input" type="search" role="combobox" aria-expanded="false" aria-controls="hs-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="What do you need to do?" />
+              <kbd class="kb-only" aria-hidden="true">/</kbd>
+            </div>
+            <p class="hs__try"><span class="hs__trylabel">Try</span>{tries.map((t) => <button type="button" class="hs__chip" data-hs-try>{t}</button>)}</p>
+          </div>
+          <ul id="hs-list" class="hs__list" role="listbox" aria-label="Matching tools" hidden></ul>
+        </div>
+        <p class="sr-only" role="status" data-hs-status></p>
+      </div>
+    </div>
+
+    <div class="dropbox" data-drop data-home-drop>
+      <div class="dropbox__idle" data-idle>
+        <div class="dropbox__stage" aria-hidden="true">
+          <span class="dropbox__halo"></span>
+          {chips.map(([x, c], i) => <span class={`fchip fchip--${i + 1}`} style={`--c: var(--cat-${c}); --c-soft: var(--cat-${c}-soft)`}>{x}</span>)}
+          <Mascot size={86} class="dropbox__helpy" />
+          <Mascot size={86} mood="wow" class="dropbox__helpy dropbox__helpy--wow" />
+        </div>
+        <p class="dropbox__title">Drop any file on Helpy</p>
+        <p class="dropbox__sub">Helpy tells you what it is and which tools fit. Paste text or a screenshot too.</p>
+        <ul class="dropbox__types" aria-label="Works with">
+          {['PDF', 'JPG', 'HEIC', 'PNG', 'MP4', 'MP3', 'DOCX', 'CSV', 'ZIP'].map((x) => <li>{x}</li>)}<li class="dropbox__more">and more</li>
+        </ul>
+        <div class="dropbox__actions">
+          <label class="btn dropbox__choose">
+            <Icon name="file" />Choose files
+            <input type="file" multiple data-home-input class="sr-only" />
+          </label>
+          <button class="btn btn--ghost" type="button" data-home-paste><Icon name="paste" />Paste<kbd class="kb-only">⌘V</kbd></button>
+        </div>
+        <p class="dropbox__fine"><Icon name="lock" /><span>Read by this tab only.<span class="kb-only"> Press <kbd>⌘O</kbd> to pick a file.</span></span></p>
+      </div>
+      <div class="dropbox__result" data-result hidden aria-live="polite"></div>
+    </div>
+  </section>
+  <HomeChat />
+
+  <section class="wrap back" data-back hidden aria-labelledby="back-title">
+    <div class="back__bar">
+      <h2 id="back-title" class="back__title"><Icon name="clock" />Pick up where you left off</h2>
+      <ul class="back__list" data-back-list></ul>
+    </div>
+  </section>
+
+  <section class="wrap roles" aria-labelledby="roles-title" data-roles data-asks={JSON.stringify(Object.fromEntries(ROLES.map((r) => [r.id, r.asks])))}>
+    <div class="roles__band">
+      <div class="roles__head">
+        <p class="roles__eyebrow"><Icon name="sparkle" />Made for your work</p>
+        <h2 id="roles-title">Pick what you do. Get your toolkit.</h2>
+        <p>Six toolkits, each grouped by the jobs that profession does every week. Your pick stays on this device.</p>
+        <a class="roles__all" href="/for">See all six toolkits<span aria-hidden="true"> →</span></a>
+      </div>
+      <RoleCards />
+    </div>
+    {ROLES.map((r) => (
+      <div class="roles__panel" data-role-panel={r.id} hidden>
+        <div class="roles__phead">
+          <h3>For {r.plural}</h3>
+          <p>{r.headline}</p>
+          <a class="btn btn--sm" href={`/for/${r.id}`}>Open the full toolkit</a>
+          <button class="roles__clear" type="button" data-role-clear>Clear</button>
+        </div>
+        <div class="tool-grid">{r.top.map((s) => <ToolCard tool={toolBySlug(s)!} />)}</div>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap stats reveal" aria-label="HelpyTools in numbers">
+    <ul class="stats__list">
+      <li><a class="stats__cell" href="/for"><span class="stats__n" data-count={ROLES.length}>{ROLES.length}</span><span class="stats__l">profession toolkits</span></a></li>
+      <li><a class="stats__cell" href="#allcats-title"><span class="stats__n" data-count={cats.length}>{cats.length}</span><span class="stats__l">categories of tools</span></a></li>
+      <li><div class="stats__cell"><span class="stats__n">0</span><span class="stats__l">files uploaded</span></div></li>
+      <li><div class="stats__cell"><span class="stats__n">0</span><span class="stats__l">accounts or trackers</span></div></li>
+      <li><a class="stats__cell" href={LINKS.github}><span class="stats__n">100%</span><span class="stats__l">open source (AGPL)</span></a></li>
+    </ul>
+  </section>
+
+  <aside class="home-rail" aria-label="Handy links">
+    <div class="home-rail__in">
+      <section class="rcard" aria-labelledby="rail-start">
+        <h2 id="rail-start" class="rcard__t"><Icon name="bolt" />Start here</h2>
+        <div class="rcard__btns">
+          <button class="rbtn rbtn--main" type="button" data-rail-pick><Icon name="file" />Choose a file</button>
+          <button class="rbtn" type="button" data-open-palette><Icon name="search" />Search all tools<kbd class="kb-only">⌘K</kbd></button>
+          <a class="rbtn" href="/pinned"><Icon name="heart" />Your tools</a>
+          <button class="rbtn" type="button" data-install hidden><Icon name="install" />Install the app</button>
+        </div>
+      </section>
+      {packs.length > 0 && (
+        <section class="rcard" aria-labelledby="rail-packs">
+          <h2 id="rail-packs" class="rcard__t"><Icon name="chain" />Student packs</h2>
+          <p class="rcard__sub">One click runs the steps in order. Each result goes straight to the next tool.</p>
+          <ul class="rpacks">
+            {packs.map((p) => (
+              <li><a class="rpack" href={stepUrl(p.steps, 0)} style={`--c: var(--cat-${p.category}); --c-soft: var(--cat-${p.category}-soft)`}>
+                <span class="rpack__ico"><CatIcon id={p.category} size={24} /></span>
+                <span class="rpack__txt"><span class="rpack__name">{p.title}</span><span class="rpack__steps">{p.steps.length} steps · {p.when}</span></span>
+              </a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section class="rcard kb-only" aria-labelledby="rail-keys">
+        <h2 id="rail-keys" class="rcard__t"><Icon name="code" />Keyboard shortcuts</h2>
+        <dl class="rkeys">
+          <div><dt><kbd>⌘</kbd><kbd>K</kbd></dt><dd>Search every tool</dd></div>
+          <div><dt><kbd>⌘</kbd><kbd>O</kbd></dt><dd>Open a file</dd></div>
+          <div><dt><kbd>⌘</kbd><kbd>V</kbd></dt><dd>Paste text or a screenshot</dd></div>
+          <div><dt><kbd>1</kbd>to<kbd>9</kbd></dt><dd>Open a tool in your kit</dd></div>
+        </dl>
+      </section>
+      <section class="rcard rcard--calm" aria-labelledby="rail-why">
+        <h2 id="rail-why" class="rcard__t"><Icon name="shield" />Why nothing uploads</h2>
+        <p class="rcard__sub">Every tool runs inside this tab. Your files are read on your device and never sent to a server. No account, no trackers.</p>
+        <p class="rcard__links"><a href="/privacy">How privacy works</a><a href={LINKS.github}>Source code (AGPL)</a></p>
+      </section>
+    </div>
+  </aside>
+
+
+  <section class="wrap quick reveal" aria-labelledby="quick-title">
+    <div class="sec-head">
+      <h2 id="quick-title">Most used</h2>
+      <p class="muted">The jobs people come for most, picked by hand. HelpyTools does not track what you use.</p>
+    </div>
+    <ol class="quick__grid">
+      {quick.map((t) => (
+        <li><a class="qa" href={`/${t.slug}`} style={`--c: var(--cat-${t.category}); --c-soft: var(--cat-${t.category}-soft)`}>
+          <span class="qa__art" set:html={toolArt(t)} />
+          <span class="qa__text"><span class="qa__name">{t.name}</span><span class="qa__cat">{catName(t.category)}</span></span>
+          <Icon name="arrow" class="ico qa__go" />
+        </a></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap allcats reveal" aria-labelledby="allcats-title">
+    <div class="sec-head">
+      <h2 id="allcats-title">Every category</h2>
+      <p class="muted">Every tool, in {CATEGORIES.length} categories. Pick one to see them all.</p>
+    </div>
+    <ul class="allcats__grid">
+      {CATEGORIES.map((c) => (
+        <li>
+          {(() => {
+            const inner = <><span class="ccard__key"><CatIcon id={c.id} size={34} /></span>
+              <span class="ccard__body"><span class="ccard__name">{c.name}</span><span class="ccard__blurb">{c.blurb}</span></span>
+              <span class="ccard__count">{counts[c.id] ? `${counts[c.id]} tools` : 'Coming soon'}</span></>;
+            const st = `--c: var(--cat-${c.id}); --c-soft: var(--cat-${c.id}-soft)`;
+            return counts[c.id] ? <a class="ccard" href={`/${c.id}`} style={st}>{inner}</a> : <div class="ccard ccard--soon" style={st}>{inner}</div>;
+          })()}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+
+  {freshShown.length > 0 && (
+    <section class="wrap fresh reveal" aria-labelledby="new-title">
+      <div class="sec-head">
+        <h2 id="new-title">Recently added</h2>
+        <p class="muted">{fresh.length} new tools on {dayLabel}{fresh.length > freshShown.length ? `. Here are ${freshShown.length} of them.` : '.'}</p>
+      </div>
+      <ul class="fresh__grid">
+        {freshShown.map((t) => (
+          <li><a class="fresh__card" href={`/${t.slug}`} style={`--c: var(--cat-${t.category}); --c-soft: var(--cat-${t.category}-soft)`}>
+            <span class="fresh__art" set:html={toolArt(t)} />
+            <span class="fresh__tag">New</span>
+            <span class="fresh__name">{t.name}</span><span class="fresh__desc">{t.summary}</span>
+            <span class="fresh__cat"><Icon name={t.category} />{catName(t.category)}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="wrap explore reveal" aria-labelledby="explore-title">
+    <div class="sec-head">
+      <h2 id="explore-title">Explore by section</h2>
+      <p class="muted">A few favourites from each part of the toolkit.</p>
+    </div>
+    <div class="explore__tabs" role="tablist" aria-label="Sections" data-explore>
+      {cats.map((c, i) => (
+        <button type="button" role="tab" id={`tab-${c.id}`} aria-controls={`cat-${c.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="explore__tab" style={`--c: var(--cat-${c.id}); --c-soft: var(--cat-${c.id}-soft)`}>
+          <Icon name={c.id} />{c.nav}
+        </button>
+      ))}
+    </div>
+    {cats.map((c, i) => {
+      const ex = EXAMPLES[c.id];
+      const exTool = ex ? live(ex.slug) : undefined;
+      const list = listFor(c.id, exTool?.slug);
+      return (
+        <div class="cat" id={`cat-${c.id}`} role="tabpanel" aria-labelledby={`tab-${c.id}`} hidden={i !== 0} style={`--c: var(--cat-${c.id}); --c-soft: var(--cat-${c.id}-soft)`}>
+          <header class="cat__head">
+            <span class="cat__ico"><CatIcon id={c.id} size={32} /></span>
+            <div class="cat__titles">
+              <h3><a href={`/${c.id}`}>{c.name}</a></h3>
+              <p class="muted">{c.blurb}</p>
+            </div>
+            <a class="cat__all" href={`/${c.id}`}>All {counts[c.id]} tools<Icon name="arrow" /></a>
+          </header>
+          <div class:list={['cat__body', { 'cat__body--plain': !exTool }]}>
+            {ex && exTool && (
+              <a class="mini" href={`/${exTool.slug}`}>
+                <span class="mini__tag">Example</span>
+                <span class="mini__tool">{exTool.name}</span>
+                <span class="mini__paper" aria-hidden="true">
+                  <span class="mini__title">{ex.title}</span>
+                  {ex.lines.map(([l, v]) => <span class="mini__line"><span>{l}</span><span>{v}</span></span>)}
+                  <span class="mini__total"><span>{ex.total[0]}</span><span>{ex.total[1]}</span></span>
+                </span>
+                <span class="mini__go">Open {exTool.name.toLowerCase()}<Icon name="arrow" /></span>
+              </a>
+            )}
+            <ul class="cat__list">
+              {list.map((t) => (
+                <li><a href={`/${t.slug}`}><span class="cat__name">{t.name}</span><span class="cat__desc">{t.summary}</span></a></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      );
+    })}
+  </section>
+
+  <section class="wrap section ideas reveal" aria-labelledby="different">
+    <div class="sec-head"><h2 id="different">Why HelpyTools feels different</h2><p class="muted">Small ideas that save a lot of clicks.</p></div>
+    <ul class="ideas__grid">
+      <li style="--c: var(--cat-dev)"><span class="ideas__ico"><Icon name="chain" /></span><h3>Chains</h3><p>Send a result straight into the next tool: HEIC to JPG, then resize, then strip location. Save the steps as a recipe link.</p><a href="/chain">Build a chain<Icon name="arrow" /></a></li>
+      <li style="--c: var(--cat-video)"><span class="ideas__ico"><Icon name="tray" /></span><h3>The tray</h3><p>Drop files on any page. They wait in the tray while you move between tools, and it only offers tools that fit them.</p></li>
+      <li style="--c: var(--cat-receipts)"><span class="ideas__ico"><Icon name="receipts" /></span><h3>Statements</h3><p>Many jobs end with a small statement: what was done, sizes before and after, 0 bytes uploaded. Save it as an image to share.</p></li>
+      <li style="--c: var(--cat-image)"><span class="ideas__ico"><Icon name="pin" /></span><h3>Your kit</h3><p>Pin the tools you use most. They sit in the sidebar and open from anywhere with one key, <kbd>1</kbd> to <kbd>9</kbd>.</p><a href="/pinned">See your tools<Icon name="arrow" /></a></li>
+      <li style="--c: var(--cat-security)"><span class="ideas__ico"><Icon name="shield" /></span><h3>Privacy you can check</h3><p>Pages may only talk to HelpyTools itself, and the code is open source. Turn off Wi-Fi after a tool loads and it keeps working.</p><a href="/privacy">Check it yourself<Icon name="arrow" /></a></li>
+      <li style="--c: var(--cat-everyday)"><span class="ideas__ico"><Icon name="sparkle" /></span><h3>Levels and stamps</h3><p>Finish jobs to level up and collect a stamp for every section you try. Counted on this device only, and easy to switch off.</p><a href="/pinned#passport-title">See your progress<Icon name="arrow" /></a></li>
+    </ul>
+    <p class="muted soundlane">Also handy: {SOUNDLANE_TESTS.map((t, i) => <>{i > 0 && (i === SOUNDLANE_TESTS.length - 1 ? ' and ' : ', ')}<a href={t.href}>{t.name.toLowerCase()}</a></>)}, from Soundlane.</p>
+  </section>
+
+  <section class="wrap section" aria-labelledby="notify-home-title">
+    <NotifyForm source="home" />
+  </section>
+
+  <section class="wrap section" aria-labelledby="more">
+    <div class="sec-head"><h2 id="more">More from Mayank</h2><p class="muted">Small Mac apps, paid once.</p></div>
+    <div class="apps">
+      {APPS.map((a) => (
+        <a class="app" href={`/go/${a.id}`}>
+          <span class="app__name">{a.name}</span>
+          <span class="app__what">{a.what}</span>
+          <span class="app__price">{a.price}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <script type="application/json" id="home-data" set:html={JSON.stringify(homeData).replace(/</g, '\\u003c')} />
+</div>
+</Base>
+
+<script>
+  import { initHome } from '../kit/home';
+  import { initHomeSearch } from '../kit/home-search';
+  import { initHomeFun } from '../kit/home-fun';
+  initHome();
+  initHomeSearch();
+  initHomeFun();
+  import { focusHomeChat, initHomeMode } from '../kit/home-chat';
+  import { initRoles } from '../kit/roles';
+  initHomeMode();
+  initRoles();
+  document.querySelector('[data-rail-pick]')?.addEventListener('click', () => {
+    if (document.documentElement.dataset.home === 'chat') focusHomeChat(true);
+    else document.querySelector<HTMLInputElement>('[data-home-input]')?.click();
+  });
+</script>
+
+<style>
+  /* Home grid: on wide screens a sticky column of handy cards fills the right side; narrower, the cards sit under the hero. */
+  .home-grid { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+  .home-rail { width: 100%; max-width: var(--max); margin: 0 auto; padding: 4px var(--gutter) 28px; }
+  .home-rail__in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+  @media (min-width: 1720px) {
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 36px; max-width: 1640px; margin: 0 auto; padding: 0 var(--gutter); }
+    .home-grid > :global(*) { grid-column: 1; min-width: 0; }
+    .home-grid :global(.wrap) { max-width: none; padding-left: 0; padding-right: 0; }
+    .home-rail { grid-column: 2 !important; grid-row: 1 / span 12; padding: 48px 0 40px; max-width: none; }
+    .home-rail__in { position: sticky; top: 76px; grid-template-columns: minmax(0, 1fr); }
+  }
+  .rcard { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+  .rcard--calm { background: var(--surface-2); border-color: transparent; }
+  .rcard__t { display: flex; align-items: center; gap: 8px; font: 650 15px/1.2 var(--sans); letter-spacing: -0.005em; }
+  .rcard__t :global(.ico) { width: 17px; height: 17px; color: var(--accent); }
+  .rcard__sub { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+  .rcard__btns { display: grid; gap: 6px; }
+  .rbtn { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: 500 14px/1 var(--sans); text-decoration: none; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+  .rbtn:hover { background: var(--surface-2); transform: translateX(2px); }
+  .rbtn[hidden] { display: none; }
+  .rbtn :global(.ico) { width: 17px; height: 17px; color: var(--muted); }
+  .rbtn kbd { margin-left: auto; font: 500 11px/1 var(--mono); padding: 3px 5px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--muted); }
+  .rbtn--main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .rbtn--main:hover { background: var(--accent-hover, var(--accent)); }
+  .rbtn--main :global(.ico) { color: inherit; }
+  .rpacks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .rpack { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; color: var(--ink); text-decoration: none; transition: background .15s ease; }
+  .rpack:hover { background: var(--c-soft); }
+  .rpack__ico { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; border-radius: 11px; background: var(--c-soft); }
+  .rpack__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .rpack__name { font-weight: 600; font-size: 14px; }
+  .rpack__steps { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rkeys { margin: 0; display: grid; gap: 8px; }
+  .rkeys div { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+  .rkeys dt { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--muted); font-size: 12px; }
+  .rkeys dd { margin: 0; color: var(--ink-2); text-align: right; }
+  .rkeys kbd { min-width: 22px; height: 22px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; font: 600 11.5px/1 var(--mono); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+  .rcard__links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; }
+  .rcard__links a { color: var(--accent-ink); font-weight: 500; }
+
+  /* Hero ------------------------------------------------------------------------------------------ */
+  .hero3 { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 44px; align-items: center; padding-top: 48px; padding-bottom: 40px; }
+  .hero3__copy { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .hero3__badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); font-size: 13.5px; color: var(--ink-2); }
+  .hero3__badge strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hero3__spark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; }
+  .hero3__sep { width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); }
+  .hero3__title { font-family: var(--display); display: flex; flex-direction: column; font-size: clamp(34px, 4.4vw, 58px); line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; }
+  .hero3__line { display: block; }
+  .hero3__shine { padding: 0 .08em; margin: 0 -.04em; border-radius: .12em; background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 24%, transparent) 58%, color-mix(in srgb, var(--accent) 24%, transparent) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .hero3__lede { font-size: clamp(16.5px, 1.6vw, 19px); line-height: 1.6; color: var(--ink-2); max-width: 52ch; }
+  .hero3__lede strong { color: var(--ink); font-weight: 700; }
+
+  /* Rotating word: every word sits in one grid cell, so the lines below never jump. */
+  .rot { position: relative; display: inline-grid; justify-items: start; padding-bottom: .14em; color: var(--accent-ink); }
+  .rot__word { position: relative; grid-area: 1 / 1; color: inherit; text-decoration: none; white-space: nowrap; visibility: hidden; }
+  .rot__word.is-on, .rot__word.is-off { visibility: visible; }
+  .rot__word::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.1em; height: .16em; background: currentColor; opacity: .5;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8c20-6 40-6 58-2s38 4 58-3' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8c20-6 40-6 58-2s38 4 58-3' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  .rot__word.is-off::after { opacity: 0; }
+  :global(.rot__ch) { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .rot__word.is-on :global(.rot__ch) { animation: ch-in .55s cubic-bezier(.2,.8,.3,1.25) both; animation-delay: calc(var(--i) * 28ms); }
+    .rot__word.is-off :global(.rot__ch) { animation: ch-out .4s ease both; animation-delay: calc(var(--i) * 18ms); }
+    .rot__word.is-on::after { transform-origin: left; animation: line-draw .7s cubic-bezier(.2,.8,.3,1) .25s both; }
+    .hero3__spark { animation: helpy-twinkle 2.4s ease-in-out infinite; }
+  }
+  @keyframes ch-in { from { opacity: 0; transform: translateY(.4em); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes ch-out { to { opacity: 0; transform: translateY(-.3em); filter: blur(3px); } }
+  @keyframes line-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes shine { to { background-position: -220% 0; } }
+
+  /* Drop pad -------------------------------------------------------------------------------------- */
+  .dropbox { --drop-bg: var(--accent); position: relative; min-width: 0; border-radius: 28px; padding: 22px 26px 20px; min-height: 0; align-self: center; display: flex; flex-direction: column; justify-content: center; overflow: hidden; isolation: isolate;
+    color: #fff; background: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.5px) 0 0 / 18px 18px, var(--drop-bg);
+    box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--drop-bg) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.18);
+    transition: transform .25s cubic-bezier(.2,.8,.3,1.3), box-shadow .2s ease; }
+  .dropbox::after { content: ''; position: absolute; inset: 10px; border: 2px dashed rgba(255,255,255,.38); border-radius: 20px; pointer-events: none; transition: border-color .2s ease, inset .2s ease; }
+  .dropbox.is-over { transform: scale(1.015); box-shadow: 0 0 0 8px color-mix(in srgb, var(--drop-bg) 22%, transparent), 0 24px 48px -24px var(--drop-bg); }
+  .dropbox.is-over::after { border-style: solid; border-color: #fff; inset: 6px; }
+  :global(:root[data-theme='dark']) .dropbox { --drop-bg: #3048C8; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light']):not([data-theme='warm'])) .dropbox { --drop-bg: #3048C8; } }
+  /* While showing results the card goes back to the plain surface, so lists and buttons read as everywhere else. */
+  .dropbox:has(> [data-result]:not([hidden])) { color: var(--ink); background: var(--surface); box-shadow: var(--shadow-2); }
+  .dropbox:has(> [data-result]:not([hidden]))::after { display: none; }
+  .dropbox:has(> [data-result]:not([hidden])) { justify-content: flex-start; border: 1px solid var(--line); }
+  .dropbox__result { min-width: 0; width: 100%; }
+  .dropbox__idle { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .dropbox__stage { position: relative; width: 100%; max-width: 340px; height: 122px; display: flex; align-items: center; justify-content: center; }
+  .dropbox__halo { position: absolute; width: 100px; height: 100px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 10px rgba(255,255,255,.14), 0 0 0 22px rgba(255,255,255,.07), 0 18px 30px -10px rgba(0,0,0,.35); }
+  .dropbox :global(.dropbox__helpy) { position: relative; }
+  .dropbox :global(.dropbox__helpy--wow) { display: none; }
+  .dropbox.is-over :global(.dropbox__helpy) { display: none; }
+  .dropbox.is-over :global(.dropbox__helpy--wow) { display: block; }
+  .fchip { position: absolute; padding: 6px 10px; border-radius: 10px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--c) 40%, var(--line)); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--c) 45%, transparent); color: color-mix(in srgb, var(--c) 80%, var(--ink)); font: 700 12px/1 var(--mono); transition: transform .45s cubic-bezier(.2,.8,.3,1.2), opacity .3s ease; }
+  .fchip--1 { left: 4%; top: 14%; --r: -10deg; } .fchip--2 { right: 6%; top: 8%; --r: 8deg; } .fchip--3 { left: 0; bottom: 18%; --r: 6deg; }
+  .fchip--4 { right: 2%; bottom: 22%; --r: -8deg; } .fchip--5 { left: 24%; top: -2%; --r: 4deg; } .fchip--6 { right: 26%; bottom: 0; --r: -4deg; }
+  .fchip { transform: rotate(var(--r)); }
+  .dropbox.is-over .fchip { transform: translate(var(--tx, 0), var(--ty, 0)) scale(.6); opacity: .3; }
+  .fchip--1 { --tx: 90px; --ty: 40px; } .fchip--2 { --tx: -90px; --ty: 50px; } .fchip--3 { --tx: 100px; --ty: -20px; }
+  .fchip--4 { --tx: -100px; --ty: -20px; } .fchip--5 { --tx: 40px; --ty: 70px; } .fchip--6 { --tx: -40px; --ty: -60px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fchip { animation: float 7s ease-in-out infinite; }
+    .fchip--2 { animation-delay: -1s; } .fchip--3 { animation-delay: -2s; } .fchip--4 { animation-delay: -3s; } .fchip--5 { animation-delay: -1.5s; } .fchip--6 { animation-delay: -2.5s; }
+    .dropbox.is-over .fchip { animation: none; }
+    .dropbox__halo { animation: halo 6s ease-in-out infinite; }
+  }
+  @keyframes float { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-5px); } }
+  @keyframes halo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  .dropbox__title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .dropbox__sub { color: rgba(255,255,255,.86); max-width: 36ch; }
+  .dropbox__types { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 440px; }
+  .dropbox__types li { font: 600 11px/1 var(--mono); padding: 5px 7px; border-radius: 6px; color: #fff; background: rgba(255,255,255,.14); }
+  .dropbox__types li.dropbox__more { background: transparent; font-family: var(--sans); font-weight: 500; padding-left: 2px; }
+  .dropbox__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+  .dropbox__actions .btn { gap: 8px; }
+  .dropbox__actions kbd { margin-left: 4px; }
+  .dropbox__choose { cursor: pointer; background: #fff; border-color: #fff; color: color-mix(in srgb, var(--drop-bg) 85%, #000); box-shadow: 0 6px 16px -8px rgba(0,0,0,.45); }
+  .dropbox__choose:hover { background: #fff; transform: translateY(-1px); }
+  .dropbox__choose:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
+  .dropbox__idle .btn--ghost { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.5); color: #fff; }
+  .dropbox__idle .btn--ghost:hover { background: rgba(255,255,255,.16); }
+  .dropbox__idle .btn--ghost kbd { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+  .dropbox__idle .btn--ghost:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .dropbox__fine { display: inline-flex; align-items: flex-start; gap: 6px; text-align: left; font-size: 12.5px; color: rgba(255,255,255,.8); margin-top: 2px; }
+  .dropbox__fine kbd { background: transparent; color: #fff; border-color: rgba(255,255,255,.45); }
+  .dropbox__fine :global(.ico) { width: 14px; height: 14px; }
+
+  /* Pick up where you left off */
+  .back__bar { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; padding: 12px 14px 12px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+  .back__title { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .back__title :global(.ico) { width: 16px; height: 16px; color: var(--accent-ink); }
+
+  /* Section heads */
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 20px; }
+  .sec-head h2 { font-family: var(--display); font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.025em; }
+
+
+  /* Numbers band */
+  .stats__list { list-style: none; margin: 0; padding: 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 24px; background: var(--surface); }
+  .stats__list > li { display: grid; border-left: 1px solid var(--line); }
+  .stats__list > li:first-child { border-left: 0; }
+  .stats__cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px 12px; border-radius: 18px; color: inherit; text-align: center; text-decoration: none; transition: background .15s ease; }
+  a.stats__cell:hover { background: var(--accent-soft); }
+  .stats__n { font: 700 clamp(28px, 3vw, 38px)/1 var(--display); letter-spacing: -0.03em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .stats__l { font-size: 13.5px; color: var(--ink-2); }
+  @media (max-width: 900px) { .stats__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats__list > li { border-left: 0; } .stats__list > li:last-child { grid-column: 1 / -1; } }
+  @media (max-width: 480px) { .stats__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* Most used: cards with each tool's own picture */
+  .quick { padding-top: 32px; padding-bottom: 24px; }
+  .quick__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+  .qa { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none; transition: transform .2s cubic-bezier(.2,.8,.3,1.3), box-shadow .2s ease, border-color .2s ease; }
+  .qa:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
+  .qa:active { transform: scale(.98); }
+  .qa__art { flex: none; width: 92px; height: 56px; padding: 4px; border-radius: 12px; background: var(--c-soft); }
+  .qa__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .qa__name { font-weight: 600; line-height: 1.25; }
+  .qa__cat { font-size: 12.5px; color: color-mix(in srgb, var(--c) 75%, var(--ink)); font-weight: 500; }
+  .qa__go { width: 16px; height: 16px; color: var(--muted); transition: transform .2s ease; }
+  .qa:hover .qa__go { color: var(--c); transform: translateX(3px); }
+
+  /* Every category */
+  .allcats { padding-top: 32px; padding-bottom: 32px; }
+  .allcats__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+  .ccard { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 14px; height: 100%; padding: 16px; border: 1px solid transparent; border-radius: 20px; background: var(--c-soft); color: var(--ink); text-decoration: none; transition: transform .2s cubic-bezier(.2,.8,.3,1.3), box-shadow .2s ease, border-color .2s ease; }
+  .ccard:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--c) 35%, transparent); }
+  .ccard:active { transform: scale(.98); }
+  .ccard__key { grid-row: 1 / 3; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 16px; background: var(--surface); box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 18%, transparent), 0 8px 18px -10px color-mix(in srgb, var(--c) 60%, transparent); }
+  @media (prefers-reduced-motion: no-preference) { .ccard:hover .ccard__key { animation: wiggle .5s ease; } }
+  @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg) scale(1.06); } 60% { transform: rotate(7deg); } }
+  .ccard__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .ccard__name { font-weight: 650; font-size: 17px; }
+  .ccard__blurb { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+  .ccard--soon { opacity: .7; }
+  .ccard--soon:hover { transform: none; box-shadow: none; }
+  .ccard__count { grid-column: 2; justify-self: start; align-self: start; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--surface); color: color-mix(in srgb, var(--c) 80%, var(--ink)); }
+
+  /* Recently added */
+  .fresh { padding-top: 32px; padding-bottom: 24px; }
+  .fresh__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+  .fresh__card { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 0 14px 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none; transition: transform .2s cubic-bezier(.2,.8,.3,1.3), box-shadow .2s ease; }
+  .fresh__card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+  .fresh__art { display: block; height: 84px; margin: 0 -14px 6px; padding: 6px 0; background: var(--c-soft); }
+  .fresh__tag { position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #FFC94A; color: #4A3000; }
+  .fresh__name { font-weight: 600; }
+  .fresh__desc { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .fresh__cat { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: color-mix(in srgb, var(--c) 75%, var(--ink)); }
+  .fresh__cat :global(.ico) { width: 14px; height: 14px; }
+
+  /* Explore by section: tabs */
+  .explore { padding-top: 32px; padding-bottom: 32px; min-width: 0; }
+  .explore__tabs { display: flex; max-width: 100%; min-width: 0; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: thin; }
+  .explore__tab { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: 500 14px/1 var(--sans); cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+  .explore__tab :global(.ico) { width: 16px; height: 16px; color: var(--c); }
+  .explore__tab:hover { border-color: var(--c); color: var(--ink); }
+  .explore__tab[aria-selected='true'] { background: var(--c); border-color: var(--c); color: #fff; }
+  .explore__tab[aria-selected='true'] :global(.ico) { color: #fff; }
+  .cat { padding: 22px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+  @media (prefers-reduced-motion: no-preference) { .cat:not([hidden]) { animation: panel-in .35s ease; } }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .cat__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .cat__ico { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 15px; background: var(--c-soft); }
+  .cat__titles h3 { font-size: 22px; letter-spacing: -0.02em; }
+  .cat__titles h3 a { color: inherit; text-decoration: none; }
+  .cat__titles p { font-size: 14.5px; margin-top: 2px; }
+  .cat__all { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--c-soft); color: color-mix(in srgb, var(--c) 80%, var(--ink)); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+  .cat__all :global(.ico) { width: 16px; height: 16px; transition: transform .2s ease; }
+  .cat__all:hover :global(.ico) { transform: translateX(3px); }
+  .cat__body { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .cat__body--plain { grid-template-columns: 1fr; }
+  .cat__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+  .cat__body--plain .cat__list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .cat__list a { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; transition: background .15s ease; }
+  .cat__list a:hover { background: var(--c-soft); }
+  .cat__name { font-weight: 600; font-size: 15px; }
+  .cat__desc { font-size: 13px; color: var(--ink-2); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Mini statement card */
+  .mini { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; background: var(--c-soft); color: var(--ink); text-decoration: none; transition: transform .2s cubic-bezier(.2,.8,.3,1.3); }
+  .mini:hover { transform: translateY(-2px) rotate(-.5deg); }
+  .mini__tag { align-self: flex-start; font-size: 11px; font-weight: 600; color: color-mix(in srgb, var(--c) 80%, var(--ink)); background: var(--surface); border-radius: 999px; padding: 3px 9px; }
+  .mini__tool { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+  .mini__paper { display: flex; flex-direction: column; gap: 7px; padding: 14px 14px 12px; background: var(--surface); border-radius: 10px; transform: rotate(-1.5deg); box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--c) 40%, transparent); font: 400 12.5px/1.3 var(--mono); }
+  .mini__title { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; padding-bottom: 7px; border-bottom: 1px dashed var(--line-strong); }
+  .mini__line, .mini__total { display: flex; justify-content: space-between; gap: 12px; }
+  .mini__line span:first-child { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini__line span:last-child { white-space: nowrap; }
+  .mini__total { margin-top: 3px; padding-top: 8px; border-top: 1.5px solid var(--ink); font-weight: 600; }
+  .mini__total span:last-child { color: color-mix(in srgb, var(--c) 80%, var(--ink)); }
+  .mini__go { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: color-mix(in srgb, var(--c) 80%, var(--ink)); }
+  .mini__go :global(.ico) { width: 15px; height: 15px; }
+
+  /* Ideas */
+  .ideas__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+  .ideas__grid li { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); transition: transform .2s cubic-bezier(.2,.8,.3,1.3), box-shadow .2s ease; }
+  .ideas__grid li:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+  .ideas__ico { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 13px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); color: var(--c); margin-bottom: 4px; }
+  .ideas__ico :global(.ico) { width: 20px; height: 20px; }
+  .ideas__grid h3 { font-size: 17px; }
+  .ideas__grid p { font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
+  .ideas__grid a { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; font-weight: 600; font-size: 14px; color: var(--accent-ink); text-decoration: none; padding-top: 6px; }
+  .ideas__grid a :global(.ico) { width: 15px; height: 15px; }
+  .soundlane { margin-top: 18px; font-size: 14px; }
+
+  .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+  .app { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; }
+  .app:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  .app__name { font-weight: 600; font-size: 17px; }
+  .app__what { font-size: 14px; color: var(--ink-2); }
+  .app__price { font-size: 13px; color: var(--muted); padding-top: 6px; }
+
+  /* Sections drift up a little as they scroll in (transform only, so text never fades below contrast). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+    }
+  }
+  @keyframes rise { from { transform: translateY(18px); } to { transform: none; } }
+
+  @media (max-width: 1100px) {
+    .hero3 { grid-template-columns: 1fr; gap: 28px; padding-top: 28px; }
+    .dropbox { min-height: 0; padding: 20px 16px; }
+    .cat__body { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .cat { padding: 16px; }
+    .cat__head { grid-template-columns: auto minmax(0, 1fr); }
+    .cat__all { grid-column: 1 / -1; justify-self: start; }
+    .cat__list { grid-template-columns: 1fr; }
+    .dropbox__types li:nth-child(n+9) { display: none; }
+    .dropbox__stage { height: 140px; }
+    .hero3__badge { font-size: 12.5px; }
+  }
+  @media (max-width: 640px), (pointer: coarse) { .kb-only { display: none; } }
+
+  /* Hero search */
+  .hs { width: 100%; max-width: 600px; }
+  .hs__field { position: relative; }
+  .hs__shell { border: 1px solid var(--line-strong); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-2); transition: box-shadow .15s ease, border-color .15s ease; }
+  .hs__shell:focus-within { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft), var(--shadow-2); }
+  .hs.is-open .hs__shell { border-radius: 20px 20px 0 0; }
+  .hs.is-open .hs__try { display: none; }
+  .hs__box { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px 0 18px; color: var(--muted); }
+  .hs__box input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 400 18px/1.2 var(--sans); outline: none; padding: 0; }
+  .hs__box input::-webkit-search-cancel-button { display: none; }
+  .hs__box kbd { font: 500 12px/1 var(--mono); padding: 5px 7px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--muted); }
+  .hs__list { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--accent); border-top: 1px solid var(--line); border-radius: 0 0 20px 20px; box-shadow: var(--shadow-2); max-height: min(60vh, 460px); overflow-y: auto; }
+  :global(.hs__item) { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+  :global(.hs__item[aria-selected='true']) { background: var(--accent-soft); }
+  :global(.hs__name) { font-weight: 600; color: var(--ink); }
+  :global(.hs__desc) { grid-column: 1; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.hs__cat) { grid-row: 1; grid-column: 2; font-size: 11px; color: var(--muted); align-self: center; }
+  :global(.hs__more), :global(.hs__none) { padding: 10px 12px; font-size: 14px; color: var(--muted); }
+  :global(.hs__more a) { color: var(--ink); font-weight: 600; }
+  .hs__try { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; padding: 9px 12px 11px 18px; border-top: 1px solid var(--line); font-size: 13px; }
+  .hs__trylabel { margin-right: 4px; font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .hs__chip { font: 500 13px/1 var(--sans); padding: 6px 10px; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); cursor: pointer; transition: background .15s ease, color .15s ease; }
+  .hs__chip:hover, .hs__chip:focus-visible { background: var(--accent-soft); color: var(--accent-ink); }
+</style>

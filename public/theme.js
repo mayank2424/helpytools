@@ -1,0 +1,1 @@
+try{var d=document.documentElement,t=localStorage.getItem('helpytools:theme');if(t==='light'||t==='dark'||t==='warm')d.dataset.theme=t;else if(t!=='system')d.dataset.theme='warm';if(localStorage.getItem('helpytools:sidebar')==='rail')d.dataset.side='rail';if(localStorage.getItem('helpytools:home-mode')==='chat')d.dataset.home='chat'}catch(e){}

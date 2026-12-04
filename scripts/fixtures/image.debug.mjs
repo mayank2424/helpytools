@@ -1,0 +1,21 @@
+import { chromium, webkit } from '@playwright/test';
+// Debug helper for the image tools: node scripts/fixtures/image.debug.mjs <slug> <fixtures,comma> <button> [chromium|webkit] [waitMs]
+const [slug, files, btn, which='chromium', wait='8000'] = process.argv.slice(2);
+const b = await (which==='webkit'?webkit:chromium).launch();
+const page = await b.newPage();
+page.on('framenavigated', f => { if (f === page.mainFrame()) console.log('NAV', Date.now()%100000, f.url()); });
+page.on('console', m => console.log('CONSOLE', Date.now()%100000, m.type(), m.text().slice(0,400)));
+page.on('pageerror', e => console.log('PAGEERR', String(e).slice(0,600)));
+page.on('request', r => { const u=new URL(r.url()); if(!['localhost','127.0.0.1'].includes(u.hostname) && !['data:','blob:'].includes(u.protocol)) console.log('EXTERNAL', r.url()); });
+page.on('requestfailed', r => console.log('REQFAIL', r.url(), r.failure()?.errorText));
+await page.routeWebSocket(/.*/, () => {});
+await page.goto('http://localhost:3210/'+slug);
+await page.waitForTimeout(500);
+if (files) await page.locator('[data-tool-root] input[type=file]').first().setInputFiles(files.split(',').map(f=>new URL('../../tests/fixtures/image/'+f, import.meta.url).pathname));
+await page.waitForTimeout(800);
+if (btn) await page.getByRole('button', { name: btn, exact: true }).click();
+await page.waitForTimeout(Number(wait));
+console.log('ERRORTEXT', await page.locator('[data-tool-error]').textContent());
+console.log('RESULT', (await page.locator('[data-tool-result]').innerText()).slice(0,800));
+await page.screenshot({ path: '/private/tmp/claude-501/fnrow-img/dbg.png', fullPage: true });
+await b.close();
