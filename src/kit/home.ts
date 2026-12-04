@@ -78,8 +78,16 @@ export function initHome(opts: { all?: boolean } = {}): void {
     location.href = url;
   }
 
-  const toolLink = (t: ClientTool) => h('li', null, h('a', { class: 'fit', href: `/${t.s}`, onclick: (e: Event) => go(e, `/${t.s}`) },
-    svg(t.c as IconName, 'ico fit__ico'), h('span', { class: 'fit__text' }, h('span', { class: 'fit__name' }, t.n), h('span', { class: 'fit__desc' }, t.d))));
+  // On the full list page each row shows the tool's own card picture, small and quiet. It is loaded only there.
+  let artOf: ((t: { slug: string; category: never; accepts?: string[] }) => string) | null = null;
+  const picture = (t: ClientTool) => {
+    if (!artOf) return svg(t.c as IconName, 'ico fit__ico');
+    const box = h('span', { class: 'fit__art', 'aria-hidden': 'true', style: `--c: var(--cat-${t.c}); --c-soft: var(--cat-${t.c}-soft)` });
+    box.innerHTML = artOf({ slug: t.s, category: t.c as never, accepts: t.a });
+    return box;
+  };
+  const toolLink = (t: ClientTool) => h('li', null, h('a', { class: artOf ? 'fit fit--art' : 'fit', href: `/${t.s}`, onclick: (e: Event) => go(e, `/${t.s}`) },
+    picture(t), h('span', { class: 'fit__text' }, h('span', { class: 'fit__name' }, t.n), h('span', { class: 'fit__desc' }, t.d))));
 
   async function show(files: File[], from: 'drop' | 'paste' | 'pick', ids: string[] | null = null) {
     if (!files.length) return;
@@ -91,6 +99,7 @@ export function initHome(opts: { all?: boolean } = {}): void {
     let fits: ClientTool[] = [];
     let index: ClientTool[] = [];
     try { [fits, index] = await Promise.all([toolsForAll(files), loadIndex()]); } catch { /* offline index: show the fallback */ }
+    if (opts.all && !artOf) { try { artOf = (await import('../data/art')).toolArt as typeof artOf; } catch { /* keep the small icons */ } }
     const bySlug = new Map(index.map((t) => [t.s, t]));
     const fitSet = new Set(fits.map((t) => t.s));
     const recipes = data.recipes.filter((r) => fitSet.has(r.steps[0]) && r.steps.every((s) => bySlug.has(s))).slice(0, opts.all ? 6 : 2);

@@ -1077,3 +1077,11 @@ dialog::backdrop { background: rgba(20, 18, 14, 0.42); backdrop-filter: blur(2px
 .openp__result[hidden] { display: none; }
 .openp .res__fits { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 10px; }
 .res__all { align-self: flex-start; text-decoration: none; }
+
+/* Full list page: each match shows its tool picture in a small, quiet tile. */
+.fit--art { align-items: center; gap: 12px; padding: 8px 12px 8px 8px; }
+.fit__art { flex: none; display: block; width: 92px; height: 50px; padding: 5px 6px; border-radius: 10px; background: color-mix(in srgb, var(--c-soft) 60%, var(--surface)); opacity: .9; transition: opacity .15s ease, background .15s ease; }
+.fit--art:hover .fit__art, .fit--art:focus-visible .fit__art { opacity: 1; background: var(--c-soft); }
+.fit--art .fit__desc { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.openp .res__fits { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+@media (max-width: 480px) { .fit__art { width: 72px; height: 42px; } }
