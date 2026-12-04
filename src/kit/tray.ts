@@ -82,6 +82,16 @@ export function onTrayChange(fn: () => void): () => void {
 /** Hand-off: files chosen in the tray for the next tool page. Kept in sessionStorage as ids. */
 const HANDOFF = 'helpytools:handoff';
 export function setHandoff(ids: string[]): void { sessionStorage.setItem(HANDOFF, JSON.stringify(ids)); }
+/** Like takeHandoff, but keeps the tray ids so the same files can be handed on again without being stored twice. */
+export async function takeHandoffItems(): Promise<TrayItem[]> {
+  const raw = sessionStorage.getItem(HANDOFF);
+  if (!raw) return [];
+  sessionStorage.removeItem(HANDOFF);
+  let ids: string[] = [];
+  try { ids = JSON.parse(raw); } catch { return []; }
+  const items = await trayList();
+  return ids.map((id) => items.find((i) => i.id === id)).filter((i): i is TrayItem => !!i);
+}
 export async function takeHandoff(): Promise<File[]> {
   const raw = sessionStorage.getItem(HANDOFF);
   if (!raw) return [];

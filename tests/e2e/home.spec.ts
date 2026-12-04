@@ -116,3 +116,23 @@ test('the all toolkits page lists six toolkits with their jobs and opens one @mo
   await card.getByRole('link', { name: 'Open the toolkit for designers' }).click();
   await expect(page).toHaveURL(/\/for\/designers$/);
 });
+
+test('a dropped file shows the best matches on home, and "See all" opens the full list with the file @mobile', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
+  await page.setInputFiles('[data-home-input]', { name: 'photo.png', mimeType: 'image/png', buffer: png });
+  await expect(page.locator('[data-home-drop] .fit')).toHaveCount(6);
+  const all = page.getByRole('link', { name: /See all \d+ tools/ });
+  await all.click();
+  await expect(page).toHaveURL(/\/open$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Every tool that fits your file');
+  await expect(page.locator('.res__name')).toHaveText('photo.png');
+  expect(await page.locator('.openp .fit').count()).toBeGreaterThan(20);
+  await expectNoHorizontalScroll(page);
+  await expectNoA11yViolations(page);
+  await page.locator('.openp .fit').first().click();
+  await expect(page.locator('[data-tool-root]')).toContainText('photo.png', { timeout: 20_000 });
+  expect(errors).toEqual([]);
+});
+

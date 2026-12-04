@@ -10,7 +10,7 @@ const CLEANER = '29e9be4bc6000a5ec8a22f6c7a1cc354bcb119737650a4e90518dbe51957ced
 const namesCleaner = (s: string) => (s.toLowerCase().match(/[a-z]+/g) || []).some((w) => createHash('sha256').update(w).digest('hex') === CLEANER);
 
 const TOOLS_DIR = join(process.cwd(), 'src', 'tools');
-const RESERVED = new Set([...CATEGORIES.map((c) => c.id), 'privacy', 'chain', 'search', 'for', 'pinned', 'tools', 'go', 'api', 'stats', 'og', 'fonts', 'engines', '404', 'sitemap']);
+const RESERVED = new Set([...CATEGORIES.map((c) => c.id), 'privacy', 'chain', 'search', 'for', 'pinned', 'open', 'tools', 'go', 'api', 'stats', 'og', 'fonts', 'engines', '404', 'sitemap']);
 const folders = readdirSync(TOOLS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 
 describe('tool registry', () => {

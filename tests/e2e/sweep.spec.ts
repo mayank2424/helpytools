@@ -14,7 +14,7 @@ const slugs = readdirSync(TOOLS_DIR, { withFileTypes: true })
   .map((d) => d.name)
   .sort();
 const CATS = ['pdf', 'image', 'video', 'audio', 'text', 'dev', 'everyday', 'mac', 'receipts'];
-const PAGES = ['/', ...CATS.map((c) => `/${c}`), '/chain', '/chain?steps=heic-to-jpg,resize-image,remove-exif', '/privacy', '/search?q=pdf', '/for', '/for/designers', '/for/developers', '/for/devrel', '/for/filmmakers', '/for/creators', '/for/students'];
+const PAGES = ['/', ...CATS.map((c) => `/${c}`), '/chain', '/chain?steps=heic-to-jpg,resize-image,remove-exif', '/privacy', '/open', '/search?q=pdf', '/for', '/for/designers', '/for/developers', '/for/devrel', '/for/filmmakers', '/for/creators', '/for/students'];
 
 async function watchCsp(page: Page): Promise<() => Promise<string[]>> {
   await page.addInitScript(() => {

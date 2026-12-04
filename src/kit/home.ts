@@ -6,14 +6,14 @@ import { h } from './dom';
 import { formatBytes } from './format';
 import { extOf, makeFile, matchesAccept } from './files';
 import { loadIndex, toolsForAll } from './index-client';
-import { trayAdd, setHandoff } from './tray';
+import { trayAdd, setHandoff, takeHandoffItems } from './tray';
 import { stepUrl } from './chain';
 import { getRow, keyLabel } from './row';
 import { iconSvg, type IconName } from '../data/icons';
 import type { ClientTool } from '../tools/registry';
 
 interface HomeData { recipes: { title: string; steps: string[] }[]; priority: string[] }
-const SHOW = 8;
+const SHOW = 6;
 
 /**
  * Order the tools that fit: tools made for exactly this kind of file first (HEIC to JPG for a .heic),
@@ -43,7 +43,11 @@ export function sniffText(t: string): { label: string; slug: string; ext: string
   return null;
 }
 
-export function initHome(): void {
+/**
+ * `all` is for the /open page: it lists every tool that fits (no "see all" step) and picks up files handed over
+ * from the home page.
+ */
+export function initHome(opts: { all?: boolean } = {}): void {
   const boxEl = document.querySelector<HTMLElement>('[data-home-drop]');
   const inputEl = document.querySelector<HTMLInputElement>('[data-home-input]');
   const idleEl = boxEl?.querySelector<HTMLElement>('[data-idle]');
@@ -54,17 +58,19 @@ export function initHome(): void {
   try { data = JSON.parse(document.getElementById('home-data')?.textContent || '{}'); } catch { /* keep defaults */ }
 
   let current: File[] = [];
+  // Tray ids of the current files when they came from a hand-off, so they are not stored a second time.
+  let currentIds: string[] | null = null;
   let hint: ReturnType<typeof sniffText> = null;
 
-  const reset = () => { current = []; hint = null; result.hidden = true; result.replaceChildren(); idle.hidden = false; input.value = ''; };
+  const reset = () => { current = []; currentIds = null; hint = null; result.hidden = true; result.replaceChildren(); idle.hidden = false; input.value = ''; };
 
   async function go(e: Event, url: string) {
     e.preventDefault();
     const a = e.currentTarget as HTMLAnchorElement;
     a.setAttribute('aria-busy', 'true');
     try {
-      const items = await trayAdd(current, 'home');
-      setHandoff(items.map((i) => i.id));
+      if (!currentIds) currentIds = (await trayAdd(current, 'home')).map((i) => i.id);
+      setHandoff(currentIds);
     } catch (err) {
       // The tray is full or storage is blocked: open the tool anyway, the file can be dropped again there.
       console.warn(err);
@@ -75,9 +81,10 @@ export function initHome(): void {
   const toolLink = (t: ClientTool) => h('li', null, h('a', { class: 'fit', href: `/${t.s}`, onclick: (e: Event) => go(e, `/${t.s}`) },
     svg(t.c as IconName, 'ico fit__ico'), h('span', { class: 'fit__text' }, h('span', { class: 'fit__name' }, t.n), h('span', { class: 'fit__desc' }, t.d))));
 
-  async function show(files: File[], from: 'drop' | 'paste' | 'pick') {
+  async function show(files: File[], from: 'drop' | 'paste' | 'pick', ids: string[] | null = null) {
     if (!files.length) return;
     current = files;
+    currentIds = ids;
     idle.hidden = true;
     result.hidden = false;
     result.replaceChildren(h('p', { class: 'muted' }, 'Looking for tools that fit…'));
@@ -86,7 +93,7 @@ export function initHome(): void {
     try { [fits, index] = await Promise.all([toolsForAll(files), loadIndex()]); } catch { /* offline index: show the fallback */ }
     const bySlug = new Map(index.map((t) => [t.s, t]));
     const fitSet = new Set(fits.map((t) => t.s));
-    const recipes = data.recipes.filter((r) => fitSet.has(r.steps[0]) && r.steps.every((s) => bySlug.has(s))).slice(0, 3);
+    const recipes = data.recipes.filter((r) => fitSet.has(r.steps[0]) && r.steps.every((s) => bySlug.has(s))).slice(0, opts.all ? 6 : 2);
     const total = files.reduce((n, f) => n + f.size, 0);
     const kinds = Array.from(new Set(files.map((f) => (extOf(f.name) || f.type.split('/')[1] || 'file').toUpperCase())));
     const title = files.length === 1 ? files[0].name : `${files.length} files`;
@@ -104,10 +111,12 @@ export function initHome(): void {
     if (fits.length) {
       // Put the sniffed tool first, then the editor's order (tools.json is in registry order).
       fits = rankFits(fits, files, data.priority || [], hint?.slug);
-      const list = h('ul', { class: 'res__fits' }, ...fits.slice(0, SHOW).map(toolLink));
+      const limit = opts.all ? fits.length : SHOW;
+      const list = h('ul', { class: 'res__fits' }, ...fits.slice(0, limit).map(toolLink));
       parts.push(h('p', { class: 'res__label mono' }, `${fits.length} ${fits.length === 1 ? 'tool fits' : 'tools fit'}`), list);
-      if (fits.length > SHOW) {
-        const more = h('button', { type: 'button', class: 'res__more', onclick: () => { fits.slice(SHOW).forEach((t) => list.appendChild(toolLink(t))); more.remove(); } }, `Show all ${fits.length}`);
+      if (fits.length > limit) {
+        // The full list gets its own page, so this box never grows past the hero.
+        const more = h('a', { class: 'btn btn--ghost btn--sm res__all', href: '/open', onclick: (e: Event) => go(e, '/open') }, `See all ${fits.length} tools`, h('span', { 'aria-hidden': 'true' }, ' →'));
         parts.push(more);
       }
     } else {
@@ -192,6 +201,7 @@ export function initHome(): void {
     setTimeout(() => { fine.innerHTML = old; }, 3000);
   }
 
+  if (opts.all) void takeHandoffItems().then((items) => { if (items.length) void show(items.map((i) => i.file), 'pick', items.map((i) => i.id)); });
   renderBack();
 }
 

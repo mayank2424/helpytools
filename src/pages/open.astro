@@ -1,0 +1,40 @@
+---
+/**
+ * /open: every tool that can open the file you chose. The home drop box shows the best few and sends its
+ * "See all" here with the file, so a long list has room and the home hero keeps its shape.
+ */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { RECIPES, QUICK_ACTIONS, TOP_BY_CATEGORY } from '../data/featured';
+import { toolBySlug } from '../tools/registry';
+const live = (s: string) => { const t = toolBySlug(s); return t && !t.hidden; };
+const recipes = RECIPES.filter((r) => r.steps.every((s) => live(s)));
+const priority = [...new Set([...QUICK_ACTIONS, ...Object.values(TOP_BY_CATEGORY).flat()])];
+---
+<Base title="Open a file" description="Drop any file to see every HelpyTools tool that can open it. Nothing is uploaded." path="/open" noindex>
+  <div class="wrap openp">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><span aria-current="page">Open a file</span></nav>
+    <header class="openp__head">
+      <h1>Every tool that fits your file</h1>
+      <p class="lede">Drop a file, or pick one, and choose what to do with it. It is read by this tab only.</p>
+    </header>
+    <div class="openp__box" data-drop data-home-drop>
+      <div class="openp__idle" data-idle>
+        <span class="openp__arrow" aria-hidden="true"><Icon name="upload" /></span>
+        <p class="openp__title">Drop any file here</p>
+        <p class="muted">PDF, photos, video, audio, documents, data and more.</p>
+        <div class="openp__actions">
+          <label class="btn"><Icon name="file" />Choose files<input type="file" multiple data-home-input class="sr-only" /></label>
+          <button class="btn btn--ghost" type="button" data-home-paste><Icon name="paste" />Paste</button>
+        </div>
+        <p class="dropbox__fine muted" style="font-size:13px"><span>Nothing leaves this device.</span></p>
+      </div>
+      <div class="dropbox__result openp__result" data-result hidden aria-live="polite"></div>
+    </div>
+  </div>
+  <script type="application/json" id="home-data" set:html={JSON.stringify({ recipes, priority }).replace(/</g, '\\u003c')} />
+</Base>
+<script>
+  import { initHome } from '../kit/home';
+  initHome({ all: true });
+</script>
