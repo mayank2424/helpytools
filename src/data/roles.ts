@@ -42,7 +42,7 @@ export const ROLES: Role[] = [
     asks: ['Format this JSON', 'Compare two JSON files', 'Decode a JWT'],
     top: ['json-formatter', 'json-diff', 'jwt-decoder', 'regex-tester', 'base64', 'timestamp-converter', 'html-viewer', 'token-counter'],
     jobs: [
-      { title: 'JSON and data', blurb: 'Tidy, compare and convert payloads and config.', tools: ['json-formatter', 'json-diff', 'json-to-typescript', 'json-to-yaml', 'yaml-to-json', 'csv-to-json', 'xml-to-json', 'json-sort-keys'] },
+      { title: 'JSON and data', blurb: 'Tidy, compare and convert payloads and config.', tools: ['json-formatter', 'json-diff', 'json-to-typescript', 'json-to-yaml', 'csv-studio', 'csv-to-sql', 'csv-to-json', 'xml-to-json', 'json-sort-keys'] },
       { title: 'Format and preview code', blurb: 'Clean up code and see HTML render as you type.', tools: ['code-formatter', 'html-viewer', 'sql-formatter', 'css-formatter', 'code-minifier', 'text-diff', 'markdown-editor', 'code-to-image'] },
       { title: 'Decode, encode and generate', blurb: 'The small conversions you look up every week.', tools: ['jwt-decoder', 'base64', 'url-encoder', 'hash-generator', 'uuid-generator', 'timestamp-converter', 'regex-tester', 'cron-explainer'] },
       { title: 'Secrets, security and AI', blurb: 'Check what you are about to share, and size up prompts.', tools: ['secret-scanner', 'env-diff', 'password-generator', 'totp-generator', 'token-counter', 'llm-cost-calculator', 'context-packer', 'claude-md-checker'] },

@@ -114,7 +114,7 @@ const SUBJECT: Record<string, string> = {
   // code
   base64: 'B64', 'checksum-verifier': 'CHECK', 'hash-generator': 'SHA256', 'html-entities': '&amp;', 'json-escape': 'ESC', 'json-unescape': 'UNESC',
   'jwt-decoder': 'JWT', 'meta-tag-preview': 'META', 'pin-generator': 'PIN', 'regex-tester': '.*', 'semver-checker': '1.2.3', 'string-escape': 'STR',
-  'url-encoder': '%20', 'user-agent-parser': 'UA', 'code-formatter': 'CODE', 'css-formatter': 'CSS', 'html-formatter': 'HTML', 'html-viewer': '</> LIVE', 'type-scale': 'Aa 1.25', 'json-diff': '{ } ≠', 'code-to-image': '</> PNG', 'timecode-calculator': '01:00:00', 'thread-splitter': '1/5', 'javascript-formatter': 'JS',
+  'url-encoder': '%20', 'user-agent-parser': 'UA', 'code-formatter': 'CODE', 'css-formatter': 'CSS', 'html-formatter': 'HTML', 'html-viewer': '</> LIVE', 'type-scale': 'Aa 1.25', 'csv-studio': 'filter, sort, count', 'csv-merge': 'a.csv + b.csv', 'csv-split': '1 | 2 | 3', 'csv-to-sql': 'INSERT INTO', 'json-diff': '{ } ≠', 'code-to-image': '</> PNG', 'timecode-calculator': '01:00:00', 'thread-splitter': '1/5', 'javascript-formatter': 'JS',
   'markdown-formatter': 'MD', 'scss-formatter': 'SCSS', 'typescript-formatter': 'TS', 'yaml-formatter': 'YAML', 'json-formatter': 'JSON', 'json-sort-keys': 'A→Z',
   // glyph
   'browser-mockup': 'WWW', 'macos-window': 'WINDOW', 'claude-md-checker': 'CLAUDE', 'skill-md-validator': 'SKILL', 'curl-to-fetch': 'FETCH', 'curl-to-python': 'PY',

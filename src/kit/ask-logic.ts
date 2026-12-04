@@ -24,6 +24,7 @@ const SYN: Record<string, string[]> = {
   pdfs: ['pdf'], videos: ['video'], song: ['audio', 'mp3'], music: ['audio'], voice: ['audio', 'record'],
   tweet: ['thread'], tweets: ['thread'], twitter: ['thread'], x: ['thread'], post: ['thread'], diff: ['compare'], difference: ['compare'], compare: ['diff'],
   typography: ['type', 'scale'], fonts: ['font', 'type'], headings: ['type', 'scale'], duration: ['timecode'], runtime: ['timecode'], clips: ['timecode'], snippet: ['code'],
+  spreadsheet: ['csv'], rows: ['csv'], duplicates: ['duplicate', 'csv'], database: ['sql'], insert: ['sql'],
   password: ['password'], qr: ['qr'], text: ['text'], speech: ['transcribe'], transcript: ['transcribe'],
 };
 
