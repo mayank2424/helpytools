@@ -163,6 +163,12 @@ export default {
     const url = new URL(req.url);
     const path = url.pathname;
 
+    // One address for the site: www goes to the bare domain, so search engines and share previews agree.
+    if (url.hostname.startsWith('www.')) {
+      url.hostname = url.hostname.slice(4);
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (path === '/api/notify') {
       if (req.method !== 'POST') return text(405, 'Method not allowed', { Allow: 'POST' });
       return handleNotify(req, env, url);

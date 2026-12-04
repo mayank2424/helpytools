@@ -12,8 +12,8 @@ export function getStaticPaths() {
 const { role } = Astro.props as { role: Role };
 const tool = (s: string) => toolBySlug(s)!;
 const count = new Set(role.jobs.flatMap((j) => j.tools)).size;
-const title = `Free tools for ${role.plural}: ${role.headline}`;
-const description = `${count} free tools for ${role.plural}. ${role.tagline} Everything runs in your browser, so nothing is uploaded.`;
+const title = `Free tools for ${role.plural}`;
+const description = `${count} free tools for ${role.plural}. ${role.tagline} Nothing is uploaded.`;
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `${SITE.url}/for/${role.id}` },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [

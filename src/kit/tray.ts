@@ -36,6 +36,8 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 
 const notify = () => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT)); };
 
+let lastAdded = 0;
+
 export async function trayList(): Promise<TrayItem[]> {
   const all = (await tx<StoredItem[]>('readonly', (s) => s.getAll())) || [];
   return all.sort((a, b) => a.addedAt - b.addedAt).map(toItem);
@@ -50,7 +52,9 @@ export async function trayAdd(files: File[], from?: string): Promise<TrayItem[]>
   const current = await traySize();
   const incoming = files.reduce((n, f) => n + f.size, 0);
   if (current + incoming > TRAY_LIMIT_BYTES) throw new Error('The tray holds up to 1 GB. Remove some files first.');
-  const now = Date.now();
+  // Strictly increasing, so files keep the order they were added even when two adds land in the same millisecond.
+  const now = Math.max(Date.now(), lastAdded + 1);
+  lastAdded = now + files.length - 1;
   const items = files.map((file, i) => ({ id: `${now}-${i}-${Math.random().toString(36).slice(2, 8)}`, file, addedAt: now + i, from }));
   const stored: StoredItem[] = await Promise.all(items.map(async (it) => ({ id: it.id, name: it.file.name, type: it.file.type, lastModified: it.file.lastModified, data: await it.file.arrayBuffer(), addedAt: it.addedAt, from })));
   await tx('readwrite', (s) => { stored.forEach((it) => s.put(it)); });

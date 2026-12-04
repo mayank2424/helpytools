@@ -28,16 +28,16 @@ const cats = CATEGORIES.filter((c) => counts[c.id] > 0);
 const latestDay = TOOLS.map((t) => t.added || '').sort().at(-1) || '';
 const fresh = TOOLS.filter((t) => t.added === latestDay);
 const prio = (t: T) => { const i = [...QUICK_ACTIONS, ...Object.values(TOP_BY_CATEGORY).flat()].indexOf(t.slug); return i < 0 ? 999 : i; };
-const freshShown = [...fresh].sort((a, b) => prio(a) - prio(b) || a.name.localeCompare(b.name)).slice(0, 12);
+const freshShown = [...fresh].sort((a, b) => prio(a) - prio(b) || a.name.localeCompare(b.name)).slice(0, 4);
 const dayLabel = latestDay ? new Date(`${latestDay}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
 const tries = ['compress pdf', 'heic to jpg', 'remove background', 'trim video'];
 const listFor = (id: (typeof cats)[number]['id'], skip?: string) => {
   const picks = TOP_BY_CATEGORY[id].map(live).filter((t) => t && t.slug !== skip) as T[];
   const rest = toolsIn(id).filter((t) => !picks.includes(t) && t.slug !== skip);
-  return [...picks, ...rest].slice(0, 8);
+  return [...picks, ...rest].slice(0, 4);
 };
 const recipes = RECIPES.filter((r) => r.steps.every((s) => live(s)));
-const description = `Free tools for designers, developers, DevRel, filmmakers, creators and students: PDFs, images, video, audio, text and code. Everything runs in your browser, so your files never leave your device.`;
+const description = 'Free tools for designers, developers, filmmakers, creators and students. Everything runs in your browser, so your files never leave your device.';
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: `${SITE.url}/`, description, potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/search?q={q}`, 'query-input': 'required name=q' } }];
 const priority = [...new Set([...QUICK_ACTIONS, ...Object.values(TOP_BY_CATEGORY).flat()])];
 const homeData = { recipes, priority };
@@ -48,7 +48,7 @@ const chips = [['PDF', 'pdf'], ['JPG', 'image'], ['MP4', 'video'], ['MP3', 'audi
 const packs = PACKS.filter((p) => p.steps.every((x) => live(x))).slice(0, 4);
 const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
 ---
-<Base title="HelpyTools · Free tools for the work you do, all inside your browser" description={description} path="/" jsonLd={jsonLd}>
+<Base title="HelpyTools · Free tools for your work, in your browser" description={description} path="/" jsonLd={jsonLd}>
 <div class="home-grid">
   <section class="wrap hero3" data-home-classic>
     <div class="hero3__copy">
@@ -131,7 +131,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
           <a class="btn btn--sm" href={`/for/${r.id}`}>Open the full toolkit</a>
           <button class="roles__clear" type="button" data-role-clear>Clear</button>
         </div>
-        <div class="tool-grid">{r.top.map((s) => <ToolCard tool={toolBySlug(s)!} />)}</div>
+        <div class="tool-grid roles__picks">{r.top.slice(0, 6).map((s) => <ToolCard tool={toolBySlug(s)!} art={false} />)}</div>
       </div>
     ))}
   </section>
@@ -230,7 +230,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
     <section class="wrap fresh reveal" aria-labelledby="new-title">
       <div class="sec-head">
         <h2 id="new-title">Recently added</h2>
-        <p class="muted">{fresh.length} new tools on {dayLabel}{fresh.length > freshShown.length ? `. Here are ${freshShown.length} of them.` : '.'}</p>
+        <p class="muted">Added on {dayLabel}. Here are {freshShown.length} of the newest.</p>
       </div>
       <ul class="fresh__grid">
         {freshShown.map((t) => (

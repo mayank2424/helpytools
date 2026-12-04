@@ -203,3 +203,13 @@ describe('diskdebt installer', () => {
     expect(calls[0].args.slice(1)).toEqual(['/diskdebt/install', 'human']);
   });
 });
+
+describe('one address', () => {
+  it('sends www to the bare domain and keeps the path and query', async () => {
+    const { c } = ctx();
+    const res = await worker.fetch(new Request('https://www.helpytools.site/for/designers?x=1', { headers: UA }), env(), c);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('https://helpytools.site/for/designers?x=1');
+  });
+});
+

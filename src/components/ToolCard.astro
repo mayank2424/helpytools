@@ -3,12 +3,12 @@ import type { ToolMeta } from '../kit/types';
 import { categoryById } from '../tools/categories';
 import { toolArt } from '../data/art';
 import { haystack } from '../kit/cat-search';
-interface Props { tool: ToolMeta; showCategory?: boolean; findable?: boolean }
-const { tool, showCategory = true, findable = false } = Astro.props;
+interface Props { tool: ToolMeta; showCategory?: boolean; findable?: boolean; /** Leave the picture out for lighter lists. */ art?: boolean }
+const { tool, showCategory = true, findable = false, art = true } = Astro.props;
 const formats = [...new Set((tool.accepts || []).map((a) => a.replace('/*', '').replace(/^.*\//, '').replace(/^\./, '')))].slice(0, 3);
 ---
-<a class="tool-card" href={`/${tool.slug}`} data-find={findable ? haystack({ name: tool.name, summary: tool.summary, keywords: tool.keywords, formats }) : undefined} style={`--c: var(--cat-${tool.category}); --c-soft: var(--cat-${tool.category}-soft)`}>
-  <span class="tool-card__art" set:html={toolArt(tool)} />
+<a class:list={['tool-card', { 'tool-card--plain': !art }]} href={`/${tool.slug}`} data-find={findable ? haystack({ name: tool.name, summary: tool.summary, keywords: tool.keywords, formats }) : undefined} style={`--c: var(--cat-${tool.category}); --c-soft: var(--cat-${tool.category}-soft)`}>
+  {art && <span class="tool-card__art" set:html={toolArt(tool)} />}
   <span class="tool-card__top">
     <span>{showCategory ? categoryById(tool.category).name : (tool.engine ? `Engine · ${tool.engine.approxMB} MB` : 'Instant')}</span>
     {formats.length > 0 && <span class="badge">{formats.join(' ')}</span>}

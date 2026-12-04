@@ -7,10 +7,10 @@ import RoleCards from '../../components/RoleCards.astro';
 import { ROLES } from '../../data/roles';
 const tools = new Set(ROLES.flatMap((r) => r.jobs.flatMap((j) => j.tools))).size;
 const jobs = ROLES.reduce((n, r) => n + r.jobs.length, 0);
-const description = `Free toolkits for designers, developers, DevRel, filmmakers, content creators and students: ${tools} tools grouped by the jobs you do. Everything runs in your browser, so nothing is uploaded.`;
+const description = `Free toolkits for designers, developers, DevRel, filmmakers, creators and students: ${tools} tools grouped by the jobs you do. Nothing is uploaded.`;
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Toolkits by profession', description, url: `${SITE.url}/for` }];
 ---
-<Base title="Toolkits by profession: free tools for the work you do" description={description} path="/for" ogImage="/og/for.png" jsonLd={jsonLd}>
+<Base title="Free toolkits by profession" description={description} path="/for" ogImage="/og/for.png" jsonLd={jsonLd}>
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><span aria-current="page">By profession</span></nav>
     <header class="forhero">

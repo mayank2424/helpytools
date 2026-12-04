@@ -29,6 +29,8 @@ const { title, description, path, ogImage = '/og/default.png', tool, noindex = f
 const canonical = new URL(path, Astro.site).toString();
 const fullTitle = path === '/' ? title : `${title} · ${SITE.name}`;
 const ogUrl = new URL(ogImage, Astro.site).toString();
+// The share image shows the page title on the HelpyTools card, so its alt text says exactly that.
+const ogAlt = path === '/' ? `${SITE.name}: free tools for the work you do, in your browser` : `${title}, a free tool page on ${SITE.name}`;
 const footCounts = categoryCounts();
 const SECTIONS = CATEGORIES.filter((c) => footCounts[c.id] > 0);
 const POPULAR = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slice(0, 8) as NonNullable<ReturnType<typeof toolBySlug>>[];
@@ -59,8 +61,15 @@ const POPULAR = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slic
   <meta property="og:image" content={ogUrl} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogAlt} />
+  <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@mayank0324" />
   <meta name="twitter:creator" content="@mayank0324" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogUrl} />
+  <meta name="twitter:image:alt" content={ogAlt} />
   <script is:inline src="/theme.js"></script>
   {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 </head>

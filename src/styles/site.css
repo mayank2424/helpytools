@@ -1022,3 +1022,7 @@ dialog::backdrop { background: rgba(20, 18, 14, 0.42); backdrop-filter: blur(2px
 .home-grid > .wrap.hero3 { padding-bottom: var(--sec-gap); }
 .home-grid > .wrap.section { padding-top: calc(var(--sec-gap) * 1.6); padding-bottom: calc(var(--sec-gap) * 1.6); }
 @media (max-width: 1719px) { .home-grid > aside.home-rail { padding-top: var(--sec-gap); padding-bottom: var(--sec-gap); } }
+
+/* Tool cards without a picture: lighter lists, such as the profession picks on home. */
+.tool-card--plain { padding-top: 16px; border-top: 3px solid var(--c); }
+@media (min-width: 900px) { .roles__picks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
