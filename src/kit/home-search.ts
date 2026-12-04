@@ -82,3 +82,31 @@ export function initHomeSearch(): void {
     input.value = b.textContent || ''; input.focus(); void ready()?.then(render);
   }));
 }
+
+/**
+ * Types example searches into the empty box, one after another, so the search shows what it can do.
+ * Stops while you type, and stays still for people who prefer reduced motion.
+ */
+export function initSearchIdeas(): void {
+  const input = document.querySelector<HTMLInputElement>('[data-hs-ideas]');
+  if (!input || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let ideas: string[] = [];
+  try { ideas = JSON.parse(input.dataset.hsIdeas || '[]'); } catch { return; }
+  if (!ideas.length) return;
+  const rest = input.placeholder;
+  let idea = 0, at = 0, dir = 1, timer = 0;
+  const tick = () => {
+    if (input.value || document.hidden) { timer = window.setTimeout(tick, 600); return; }
+    const text = ideas[idea];
+    at += dir;
+    input.placeholder = `Try “${text.slice(0, at)}”`;
+    let wait = dir > 0 ? 55 : 22;
+    if (dir > 0 && at >= text.length) { dir = -1; wait = 1700; }
+    else if (dir < 0 && at <= 0) { dir = 1; idea = (idea + 1) % ideas.length; wait = 350; }
+    timer = window.setTimeout(tick, wait);
+  };
+  timer = window.setTimeout(tick, 1600);
+  input.addEventListener('input', () => { if (!input.value) input.placeholder = rest; });
+  window.addEventListener('pagehide', () => window.clearTimeout(timer));
+}
+
