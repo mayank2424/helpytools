@@ -22,5 +22,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      # The build draws share images with a headless browser.
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm test:dist
