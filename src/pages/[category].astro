@@ -35,11 +35,11 @@ const jsonLd = [
       <p class="mono muted" style="font-size:13px">{tools.length} {tools.length === 1 ? 'tool' : 'tools'} · all free · nothing uploaded</p>
       {tools.length > 1 && (
         <div class="cat-find" role="search" data-cat-search="tools">
-          <label class="sr-only" for="cat-q">Search tools in {cat.name}</label>
-          <Icon name="search" class="ico cat-find__ico" />
+          <label class="sr-only" for="cat-q">Filter tools in {cat.name}</label>
+          <Icon name="filter" class="ico cat-find__ico" />
           <input id="cat-q" type="search" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search"
-                 placeholder={`Search ${tools.length} tools in ${cat.name}`} aria-describedby="cat-status" />
-          <button class="cat-find__x" type="button" data-cat-clear hidden aria-label="Clear the search"><Icon name="close" /></button>
+                 placeholder={`Filter ${tools.length} tools in ${cat.name}`} aria-describedby="cat-status" />
+          <button class="cat-find__x" type="button" data-cat-clear hidden aria-label="Clear the filter"><Icon name="close" /></button>
           <p class="sr-only" id="cat-status" aria-live="polite" data-cat-status></p>
         </div>
       )}

@@ -126,7 +126,7 @@ export function initHome(opts: { all?: boolean } = {}): void {
       parts.push(label);
       if (opts.all && fits.length > 8) {
         // Filter the long list by name, what it does, or a keyword.
-        const find = h('input', { type: 'search', placeholder: `Search these ${fits.length} tools`, 'aria-label': 'Search the tools that fit', autocomplete: 'off', spellcheck: 'false', 'data-open-find': '' }) as HTMLInputElement;
+        const find = h('input', { type: 'search', placeholder: `Filter these ${fits.length} tools`, 'aria-label': 'Filter the tools that fit', autocomplete: 'off', spellcheck: 'false', 'data-open-find': '' }) as HTMLInputElement;
         const none = h('p', { class: 'res__none', hidden: true }, 'No tool in this list matches. Try a shorter word.');
         const hay = fits.map((t) => `${t.n} ${t.d} ${(t.k || []).join(' ')}`.toLowerCase());
         find.addEventListener('input', () => {
@@ -136,7 +136,7 @@ export function initHome(opts: { all?: boolean } = {}): void {
           label.textContent = words.length ? `${shown} of ${fits.length} tools match` : `${fits.length} tools fit`;
           none.hidden = shown > 0;
         });
-        parts.push(h('div', { class: 'openp__find', role: 'search' }, svg('search', 'ico'), find), list, none);
+        parts.push(h('div', { class: 'openp__find', role: 'search' }, svg('filter', 'ico'), find), list, none);
       } else parts.push(list);
       if (fits.length > limit) {
         // The full list gets its own page, so this box never grows past the hero.

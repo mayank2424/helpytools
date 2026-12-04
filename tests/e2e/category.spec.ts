@@ -7,7 +7,7 @@ test('search inside a section filters its tools, keeps ?q=, and clears with Esca
   const cards = page.locator('[data-find]:visible');
   const total = await cards.count();
   expect(total).toBeGreaterThan(5);
-  const input = page.getByRole('searchbox', { name: 'Search tools in PDF' });
+  const input = page.getByRole('searchbox', { name: 'Filter tools in PDF' });
   await input.fill('merge');
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText('Merge PDFs');
@@ -26,7 +26,7 @@ test('search inside a section filters its tools, keeps ?q=, and clears with Esca
 
 test('a shared ?q= link opens with the search applied', async ({ page }) => {
   await page.goto('/image?q=heic');
-  await expect(page.getByRole('searchbox', { name: 'Search tools in Images' })).toHaveValue('heic');
+  await expect(page.getByRole('searchbox', { name: 'Filter tools in Images' })).toHaveValue('heic');
   const n = await page.locator('[data-find]:visible').count();
   expect(n).toBeGreaterThan(0);
   for (const name of await page.locator('[data-find]:visible .tool-card__name').allTextContents()) expect(name.length).toBeGreaterThan(0);
