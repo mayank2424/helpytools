@@ -122,7 +122,22 @@ export function initHome(opts: { all?: boolean } = {}): void {
       fits = rankFits(fits, files, data.priority || [], hint?.slug);
       const limit = opts.all ? fits.length : SHOW;
       const list = h('ul', { class: 'res__fits' }, ...fits.slice(0, limit).map(toolLink));
-      parts.push(h('p', { class: 'res__label mono' }, `${fits.length} ${fits.length === 1 ? 'tool fits' : 'tools fit'}`), list);
+      const label = h('p', { class: 'res__label mono' }, `${fits.length} ${fits.length === 1 ? 'tool fits' : 'tools fit'}`);
+      parts.push(label);
+      if (opts.all && fits.length > 8) {
+        // Filter the long list by name, what it does, or a keyword.
+        const find = h('input', { type: 'search', placeholder: `Search these ${fits.length} tools`, 'aria-label': 'Search the tools that fit', autocomplete: 'off', spellcheck: 'false', 'data-open-find': '' }) as HTMLInputElement;
+        const none = h('p', { class: 'res__none', hidden: true }, 'No tool in this list matches. Try a shorter word.');
+        const hay = fits.map((t) => `${t.n} ${t.d} ${(t.k || []).join(' ')}`.toLowerCase());
+        find.addEventListener('input', () => {
+          const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+          let shown = 0;
+          Array.from(list.children).forEach((li, i) => { const ok = words.every((w) => hay[i].includes(w)); (li as HTMLElement).hidden = !ok; if (ok) shown++; });
+          label.textContent = words.length ? `${shown} of ${fits.length} tools match` : `${fits.length} tools fit`;
+          none.hidden = shown > 0;
+        });
+        parts.push(h('div', { class: 'openp__find', role: 'search' }, svg('search', 'ico'), find), list, none);
+      } else parts.push(list);
       if (fits.length > limit) {
         // The full list gets its own page, so this box never grows past the hero.
         const more = h('a', { class: 'btn btn--ghost btn--sm res__all', href: '/open', onclick: (e: Event) => go(e, '/open') }, `See all ${fits.length} tools`, h('span', { 'aria-hidden': 'true' }, ' →'));

@@ -131,7 +131,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
           <a class="btn btn--sm" href={`/for/${r.id}`}>Open the full toolkit</a>
           <button class="roles__clear" type="button" data-role-clear>Forget this</button>
         </div>
-        <div class="tool-grid roles__picks">{r.top.slice(0, 6).map((s) => <ToolCard tool={toolBySlug(s)!} art={false} />)}</div>
+        <div class="tool-grid roles__picks">{r.top.slice(0, 4).map((s) => <ToolCard tool={toolBySlug(s)!} art={false} />)}</div>
       </div>
     ))}
   </section>
@@ -313,13 +313,16 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
   </section>
 
   <section class="wrap section" aria-labelledby="more">
-    <div class="sec-head"><h2 id="more">More from Mayank</h2><p class="muted">Small Mac apps, paid once.</p></div>
+    <div class="sec-head"><h2 id="more">More from Mayank</h2><p class="muted">Small apps I make on the side. <a href={withRef(LINKS.site)}>See everything at mayankbuilds.com</a></p></div>
     <div class="apps">
       {APPS.map((a) => (
-        <a class="app" href={`/go/${a.id}`}>
-          <span class="app__name">{a.name}</span>
-          <span class="app__what">{a.what}</span>
-          <span class="app__price">{a.price}</span>
+        <a class="appc" href={`/go/${a.id}`} style={`--t: ${a.tint}`}>
+          <span class="appc__top"><img class="appc__icon" src={`/apps/${a.id}-icon.png`} width="44" height="44" alt="" loading="lazy" decoding="async" /><span class="appc__date">{a.date}</span></span>
+          <span class="appc__name">{a.name}</span>
+          <span class="appc__what">{a.what}</span>
+          <span class="appc__meta">{a.meta}</span>
+          <span class="appc__link">{new URL(a.href).hostname}<span aria-hidden="true"> ↗</span></span>
+          <span class="appc__shot"><img src={`/apps/${a.id}-ui.jpg`} width="640" height="420" alt="" loading="lazy" decoding="async" /></span>
         </a>
       ))}
     </div>
@@ -597,12 +600,6 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
   .ideas__grid a :global(.ico) { width: 15px; height: 15px; }
   .soundlane { margin-top: 18px; font-size: 14px; }
 
-  .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
-  .app { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; }
-  .app:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
-  .app__name { font-weight: 600; font-size: 17px; }
-  .app__what { font-size: 14px; color: var(--ink-2); }
-  .app__price { font-size: 13px; color: var(--muted); padding-top: 6px; }
 
   /* Sections drift up a little as they scroll in (transform only, so text never fades below contrast). */
   @supports (animation-timeline: view()) {
