@@ -88,6 +88,9 @@ test('pick a profession on home: its tools show, the pick is remembered, and its
   await expect(pick).toHaveAttribute('aria-pressed', 'true');
   const panel = page.locator('[data-role-panel="filmmakers"]');
   await expect(panel).toBeVisible();
+  // The page scrolls to the opened tools, so the pick visibly does something.
+  await expect(panel.getByRole('heading', { level: 3 })).toBeInViewport();
+  await expect(panel.locator('.tool-card').first()).toBeInViewport({ ratio: 0.9 });
   await expect(panel.locator('.tool-card').first()).toContainText('Trim');
   await page.reload();
   await expect(page.locator('[data-role="filmmakers"]')).toHaveAttribute('aria-pressed', 'true');

@@ -1036,3 +1036,8 @@ dialog::backdrop { background: rgba(20, 18, 14, 0.42); backdrop-filter: blur(2px
 @media (max-width: 1023.98px) { .consent { bottom: calc(var(--tabbar-h, 64px) + 12px + env(safe-area-inset-bottom, 0px)); } }
 @media (prefers-reduced-motion: no-preference) { .consent:not([hidden]) { animation: hchat-in .3s ease both; } }
 .linklike { border: 0; padding: 0; background: none; color: var(--accent-ink); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* A just opened toolkit on home gets a brief highlight after the page scrolls to it. */
+.roles__panel { scroll-margin-top: 84px; border-radius: 20px; }
+@media (prefers-reduced-motion: no-preference) { .roles__panel.is-fresh { animation: roles-fresh 1.1s ease-out both; } }
+@keyframes roles-fresh { 0% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
