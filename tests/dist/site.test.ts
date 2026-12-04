@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { Window } from 'happy-dom';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -29,6 +28,29 @@ function initialJs(entry: string, seen = new Set<string>()): Set<string> {
     initialJs(abs, seen);
   }
   return seen;
+}
+
+/**
+ * Inline scripts in a page: script elements with code inside and no src (data blocks such as JSON-LD do not count).
+ * A small tag scanner, because a full DOM parser runs out of memory across this many pages. It reads whole tags,
+ * quoted attributes included, so the word "script" inside an attribute or a data block is not mistaken for an element.
+ */
+function inlineScripts(html: string): string[] {
+  const out: string[] = [];
+  const lower = html.toLowerCase();
+  const TAG = /<!--[\s\S]*?-->|<\/?([a-zA-Z][^\s>\/]*)((?:\s+[^\s"'=<>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))?)*)\s*\/?>/g;
+  let m: RegExpExecArray | null;
+  while ((m = TAG.exec(html))) {
+    const name = (m[1] || '').toLowerCase();
+    if (!name || m[0].startsWith('</')) continue;
+    if (name !== 'script' && name !== 'style' && name !== 'textarea' && name !== 'title') continue;
+    // These elements hold raw text: skip to their end tag without reading what is inside as markup.
+    const close = lower.indexOf(`</${name}`, TAG.lastIndex);
+    const body = html.slice(TAG.lastIndex, close < 0 ? html.length : close);
+    if (name === 'script' && !/\ssrc\s*=/.test(m[2]) && !/type\s*=\s*["']?application\/(ld\+)?json/.test(m[2]) && body.trim()) out.push(body.trim().slice(0, 60));
+    if (close >= 0) TAG.lastIndex = close;
+  }
+  return out;
 }
 
 describe('built site', () => {
@@ -93,19 +115,13 @@ describe('built site', () => {
     expect(report).toEqual([]);
   });
 
-  it('has no inline scripts, because the content security policy blocks them', async () => {
-    // Parsed as HTML, so the word "script" inside text or attributes is not mistaken for a script element.
-    // One parser is reused for every page; a new window per page runs out of memory on a site this size.
-    const window = new Window();
-    const parser = new window.DOMParser();
-    try {
-      for (const p of pages) {
-        const doc = parser.parseFromString(read(p), 'text/html');
-        const inline = [...doc.querySelectorAll('script:not([src])')].filter((el) => !/^application\/(ld\+)?json$/.test(el.getAttribute('type') || '')).map((el) => (el.textContent || '').slice(0, 60));
-        expect(inline, p).toEqual([]);
-      }
-    } finally { await window.happyDOM.close(); }
-  }, 120_000);
+  it('has no inline scripts, because the content security policy blocks them', () => {
+    for (const p of pages) expect(inlineScripts(read(p)), p).toEqual([]);
+    // The scanner itself: it must see a real inline script, and not be fooled by the word inside text or attributes.
+    expect(inlineScripts('<p title="a <script> b">x</p><script type="application/ld+json">{"t":"<script>"}</script><script src="/a.js"></script>')).toEqual([]);
+    expect(inlineScripts('<div><script>alert(1)</script></div>')).toEqual(['alert(1)']);
+    expect(inlineScripts("<script type='module'>import x from 'y'</script>")).toEqual(["import x from 'y'"]);
+  });
 
   it('ships the edge files', () => {
     for (const f of ['_headers', 'robots.txt', 'llms.txt', 'sitemap.xml', 'sw.js', 'manifest.webmanifest', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og/default.png', '404.html']) {
