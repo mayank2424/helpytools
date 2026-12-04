@@ -38,7 +38,7 @@ const topFor = (id: CategoryId) => {
     <a class="side__link" href="/" aria-current={path === '/' ? 'page' : undefined} title="Home"><Icon name="home" /><span class="side__label">Home</span></a>
     <a class="side__link" href="/pinned" aria-current={path === '/pinned' ? 'page' : undefined} title="Pinned and favourites"><Icon name="heart" /><span class="side__label">Pinned</span><span class="side__badge" data-pinned-count hidden>0</span></a>
     <a class="side__link" href="/chain" aria-current={path === '/chain' ? 'page' : undefined} title="Chains"><Icon name="chain" /><span class="side__label">Chains</span></a>
-    <a class="side__link" href="/for" aria-current={path.startsWith('/for') ? 'page' : undefined} title="By profession"><Icon name="user" /><span class="side__label">By profession</span></a>
+    <a class="side__link" href="/for" aria-current={path.startsWith('/for') ? 'page' : undefined} title="Toolkits"><Icon name="user" /><span class="side__label">Toolkits</span></a>
   </nav>
 
   <details class="side__fold side__only-open" data-fold="recent" data-side-recent hidden open>

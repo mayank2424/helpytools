@@ -16,7 +16,7 @@ interface Props { path: string; tool?: string }
 const { path, tool } = Astro.props;
 const t = tool ? toolBySlug(tool) : undefined;
 const cat = t ? categoryById(t.category) : CATEGORIES.find((c) => path === `/${c.id}`);
-const PAGES: Record<string, string> = { '/pinned': 'Your tools', '/privacy': 'Privacy', '/chain': 'Chains', '/search': 'Search', '/for': 'By profession', ...Object.fromEntries(ROLES.map((r) => [`/for/${r.id}`, `For ${r.plural}`])) };
+const PAGES: Record<string, string> = { '/pinned': 'Your tools', '/privacy': 'Privacy', '/chain': 'Chains', '/search': 'Search', '/for': 'Toolkits', ...Object.fromEntries(ROLES.map((r) => [`/for/${r.id}`, `For ${r.plural}`])) };
 const here = t?.name ?? (cat ? undefined : PAGES[path]);
 const home = path === '/';
 // A quiet line of useful context instead of more links: what this page needs and that nothing leaves the tab.

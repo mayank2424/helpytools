@@ -28,12 +28,12 @@ function setupRotator() {
     words[i].classList.remove('is-on');
     words[i].classList.add('is-off');
     const prev = words[i];
-    window.setTimeout(() => prev.classList.remove('is-off'), 600);
+    window.setTimeout(() => prev.classList.remove('is-off'), 320);
     i = (i + 1) % words.length;
     words[i].classList.add('is-on');
     box.style.setProperty('--c', words[i].style.getPropertyValue('--c'));
   };
-  const start = () => { if (!timer) timer = window.setInterval(step, 3200); };
+  const start = () => { if (!timer) timer = window.setInterval(step, 1900); };
   const stop = () => { window.clearInterval(timer); timer = 0; };
   box.style.setProperty('--c', words[0].style.getPropertyValue('--c'));
   start();

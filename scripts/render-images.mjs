@@ -68,7 +68,7 @@ async function og() {
   const roles = JSON.parse(await readFile(join(dist, 'roles.json'), 'utf8'));
   const jobs = [
     { name: 'default', title: 'Free tools for the work you do, all inside your browser.', kicker: '', summary: 'For designers, developers, DevRel, filmmakers, creators and students. No uploads, no sign up.' },
-    { name: 'for', title: 'One free toolkit for the work you do.', kicker: 'By profession', summary: `Toolkits for ${roles.map((r) => r.plural).slice(0, -1).join(', ')} and ${roles.at(-1).plural}.` },
+    { name: 'for', title: 'One free toolkit for the work you do.', kicker: 'Toolkits', summary: `Toolkits for ${roles.map((r) => r.plural).slice(0, -1).join(', ')} and ${roles.at(-1).plural}.` },
     ...roles.map((r) => ({ name: `for-${r.id}`, title: r.headline, kicker: `For ${r.plural}`.length > 24 ? `For ${r.name}s` : `For ${r.plural}`, summary: `${r.tools} free tools. ${r.tagline}` })),
     { name: 'chain', title: 'Chains: one tool after another.', kicker: 'Chains', summary: 'Send the result of one tool straight into the next, like HEIC to JPG, then resize, then compress.' },
     { name: 'pinned', title: 'Your tools, pinned and ready.', kicker: 'Your tools', summary: 'Favourites, your kit and your progress, kept in this browser only.' },

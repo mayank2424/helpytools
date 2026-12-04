@@ -26,7 +26,7 @@ test('home search finds tools as you type and opens one with the keyboard @mobil
 test('home shows the numbers, most used and recently added, and passes axe @mobile', async ({ page }) => {
   await page.goto('/');
   const stats = page.getByRole('region', { name: 'HelpyTools in numbers' });
-  await expect(stats).toContainText('profession toolkits');
+  await expect(stats).toContainText('toolkits');
   await expect(page.locator('.hero3, .topbar, .site-footer').getByText(/\d{3} (free )?tools/)).toHaveCount(0);
   await expect(stats).toContainText('categories');
   await expect(page.locator('.quick__grid li').first()).toContainText('Image editor');

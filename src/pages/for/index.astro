@@ -9,18 +9,18 @@ import { ROLES } from '../../data/roles';
 const tools = new Set(ROLES.flatMap((r) => r.jobs.flatMap((j) => j.tools))).size;
 const jobs = ROLES.reduce((n, r) => n + r.jobs.length, 0);
 const description = `Free toolkits for designers, developers, DevRel, filmmakers, creators and students: ${tools} tools grouped by the jobs you do. Nothing is uploaded.`;
-const jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Toolkits by profession', description, url: `${SITE.url}/for` }];
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Toolkits for what you do', description, url: `${SITE.url}/for` }];
 ---
-<Base title="Free toolkits by profession" description={description} path="/for" ogImage="/og/for.png" jsonLd={jsonLd}>
+<Base title="Free toolkits for what you do" description={description} path="/for" ogImage="/og/for.png" jsonLd={jsonLd}>
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><span aria-current="page">By profession</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><span aria-current="page">Toolkits</span></nav>
     <header class="forhero">
       <div class="forhero__copy">
-        <p class="roles__eyebrow"><Icon name="sparkle" />Toolkits by profession</p>
+        <p class="roles__eyebrow"><Icon name="sparkle" />Toolkits for what you do</p>
         <h1>One free toolkit for the work you do.</h1>
-        <p class="lede">Other tool sites sort by file type. HelpyTools also sorts by your job: pick your profession and get the tools for the things you do every week, in the order you need them.</p>
+        <p class="lede">Other tool sites sort by file type. HelpyTools also sorts by what you do: pick your toolkit and get the tools for the things you do every week, in the order you need them.</p>
         <ul class="forhero__stats" aria-label="In numbers">
-          <li><strong>{ROLES.length}</strong><span>professions</span></li>
+          <li><strong>{ROLES.length}</strong><span>toolkits</span></li>
           <li><strong>{jobs}</strong><span>everyday jobs</span></li>
           <li><strong>{tools}</strong><span>tools inside</span></li>
           <li><strong>0</strong><span>files uploaded</span></li>
@@ -40,6 +40,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', n
         <li><strong>Keep going.</strong> Send the result straight to the next tool, or pin the ones you use most.</li>
       </ol>
     </section>
-    <p class="role-ask">Is your profession missing, or a tool you need? <a href={withRef('https://github.com/mayank2424/helpytools/issues/new/choose')}>Ask for it</a> and say what job it should do.</p>
+    <p class="role-ask">Is your kind of work missing, or a tool you need? <a href={withRef('https://github.com/mayank2424/helpytools/issues/new/choose')}>Ask for it</a> and say what job it should do.</p>
   </div>
 </Base>

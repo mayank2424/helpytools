@@ -19,13 +19,13 @@ const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `${SITE.url}/for/${role.id}` },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
-    { '@type': 'ListItem', position: 2, name: 'By profession', item: `${SITE.url}/for` },
+    { '@type': 'ListItem', position: 2, name: 'Toolkits', item: `${SITE.url}/for` },
     { '@type': 'ListItem', position: 3, name: role.name, item: `${SITE.url}/for/${role.id}` } ] },
 ];
 ---
 <Base title={title} description={description} path={`/for/${role.id}`} ogImage={`/og/for-${role.id}.png`} jsonLd={jsonLd}>
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><a href="/for">By profession</a><span aria-hidden="true">/</span><span aria-current="page">{role.name}</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">HelpyTools</a><span aria-hidden="true">/</span><a href="/for">Toolkits</a><span aria-hidden="true">/</span><span aria-current="page">{role.name}</span></nav>
     <header class="role-head" data-role-id={role.id} style={`--c: var(--cat-${role.category}); --c-soft: var(--cat-${role.category}-soft)`}>
       <span class="role-head__glyph"><CatIcon id={role.category} size={40} /></span>
       <div>
@@ -34,7 +34,7 @@ const jsonLd = [
         <p class="lede">{role.tagline}</p>
         <p class="role-head__meta">{count} tools · all free · nothing uploaded</p>
       </div>
-      <nav class="role-switch" aria-label="Other professions">
+      <nav class="role-switch" aria-label="Other toolkits">
         {ROLES.map((r) => <a href={`/for/${r.id}`} aria-current={r.id === role.id ? 'page' : undefined}>{r.name}</a>)}
       </nav>
     </header>

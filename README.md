@@ -7,7 +7,7 @@ Live at [helpytools.site](https://helpytools.site). Made by Mayank Gupta ([@maya
 
 ## What it does
 
-- **Toolkits by profession**: designers, developers, DevRel, filmmakers, content creators and students each get
+- **Toolkits for what you do**: designers, developers, DevRel, filmmakers, content creators and students each get
   their tools grouped by the jobs they do every week.
 - **Over 300 tools** in sections: PDF, Images, Video, Audio, Text, AI, Developer, Security, Social, Everyday, Mac and
   Receipts. Compress, convert, merge, trim, resize, count, format, check and more.

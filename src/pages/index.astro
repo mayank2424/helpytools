@@ -118,7 +118,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
       <div class="roles__head">
         <p class="roles__eyebrow"><Icon name="sparkle" />Made for your work</p>
         <h2 id="roles-title">Pick what you do. Get your toolkit.</h2>
-        <p>Six toolkits, each grouped by the jobs that profession does every week. Your pick stays on this device.</p>
+        <p>Six toolkits, each grouped by the jobs you do every week. Your pick stays on this device.</p>
         <a class="roles__all" href="/for">See all six toolkits<span aria-hidden="true"> →</span></a>
       </div>
       <RoleCards />
@@ -138,7 +138,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
 
   <section class="wrap stats reveal" aria-label="HelpyTools in numbers">
     <ul class="stats__list">
-      <li><a class="stats__cell" href="/for"><span class="stats__n" data-count={ROLES.length}>{ROLES.length}</span><span class="stats__l">profession toolkits</span></a></li>
+      <li><a class="stats__cell" href="/for"><span class="stats__n" data-count={ROLES.length}>{ROLES.length}</span><span class="stats__l">toolkits</span></a></li>
       <li><a class="stats__cell" href="#allcats-title"><span class="stats__n" data-count={cats.length}>{cats.length}</span><span class="stats__l">categories of tools</span></a></li>
       <li><div class="stats__cell"><span class="stats__n">0</span><span class="stats__l">files uploaded</span></div></li>
       <li><div class="stats__cell"><span class="stats__n">0</span><span class="stats__l">accounts needed</span></div></li>
@@ -411,9 +411,9 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
   .rot__word.is-off::before, .rot__word.is-off::after { display: none; }
   :global(.rot__ch) { display: inline-block; }
   @media (prefers-reduced-motion: no-preference) {
-    .rot__word.is-on :global(.rot__ch) { animation: ch-in .55s cubic-bezier(.2,.8,.3,1.25) both; animation-delay: calc(var(--i) * 28ms); }
-    .rot__word.is-off :global(.rot__ch) { animation: ch-out .4s ease both; animation-delay: calc(var(--i) * 18ms); }
-    .rot__word.is-on::before { animation: sel-grow .5s cubic-bezier(.2,.8,.3,1) both; }
+    .rot__word.is-on :global(.rot__ch) { animation: ch-in .32s cubic-bezier(.2,.8,.3,1.25) both; animation-delay: calc(var(--i) * 14ms); }
+    .rot__word.is-off :global(.rot__ch) { animation: ch-out .2s ease both; animation-delay: calc(var(--i) * 8ms); }
+    .rot__word.is-on::before { animation: sel-grow .28s cubic-bezier(.2,.8,.3,1) both; }
     .rot__word.is-on::after { animation: caret-blink 1.1s steps(1) .9s infinite; }
     .hero3__spark { animation: helpy-twinkle 2.4s ease-in-out infinite; }
   }
