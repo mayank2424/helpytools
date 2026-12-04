@@ -72,7 +72,7 @@ async function og() {
     ...roles.map((r) => ({ name: `for-${r.id}`, title: r.headline, kicker: `For ${r.plural}`.length > 24 ? `For ${r.name}s` : `For ${r.plural}`, summary: `${r.tools} free tools. ${r.tagline}` })),
     { name: 'chain', title: 'Chains: one tool after another.', kicker: 'Chains', summary: 'Send the result of one tool straight into the next, like HEIC to JPG, then resize, then compress.' },
     { name: 'pinned', title: 'Your tools, pinned and ready.', kicker: 'Your tools', summary: 'Favourites, your kit and your progress, kept in this browser only.' },
-    { name: 'privacy', title: 'Nothing you open here is uploaded.', kicker: 'Privacy', summary: 'Every tool runs in your browser. No account, no trackers, no file ever leaves your device.' },
+    { name: 'privacy', title: 'Nothing you open here is uploaded.', kicker: 'Privacy', summary: 'Every tool runs in your browser. No account needed, and no file ever leaves your device.' },
     { name: 'search', title: 'Search every tool.', kicker: 'Search', summary: 'Find the right tool by what you need done: compress, convert, merge, trim, count and more.' },
     ...Object.entries(CAT).map(([id, name]) => ({ name: id, title: `${name} tools`, kicker: `${tools.filter((t) => t.c === id).length} tools`, summary: `Free ${name.toLowerCase()} tools that run in your browser.` })),
     ...tools.map((t) => ({ name: t.s, title: t.n, kicker: CAT[t.c] || '', summary: t.d })),

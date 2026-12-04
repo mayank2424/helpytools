@@ -60,11 +60,23 @@ describe('helpers', () => {
     expect(isBot(new Request('https://x/'))).toBe(true);
     expect(isPrefetch(new Request('https://x/', { headers: { 'sec-purpose': 'prefetch' } }))).toBe(true);
   });
-  it('CSP only allows HelpyTools itself', () => {
+  it('CSP allows HelpyTools itself and the two analytics services, nothing else', () => {
     expect(CSP).toContain("connect-src 'self' blob: data:");
     expect(CSP).toContain("frame-ancestors 'none'");
-    expect(CSP).not.toMatch(/https?:/);
+    const allowed = ['static.cloudflareinsights.com', 'cloudflareinsights.com', 'www.googletagmanager.com', '*.googletagmanager.com', '*.google-analytics.com', '*.analytics.google.com'];
+    const hosts = [...CSP.matchAll(/https?:\/\/([^\s;]+)/g)].map((m) => m[1]);
+    expect(hosts.length).toBeGreaterThan(0);
+    for (const h of hosts) expect(allowed, h).toContain(h);
+    expect(CSP).not.toContain("'unsafe-eval'");
+    expect(CSP).toMatch(/script-src [^;]*$|script-src [^;]*;/);
+    expect(CSP.match(/script-src ([^;]*)/)![1]).not.toContain("'unsafe-inline'");
     expect(headersFile()).toContain('/engines/*');
+  });
+  it('lets other sites show share images, and only those', () => {
+    const file = headersFile();
+    const og = file.slice(file.indexOf('/og/*'));
+    expect(og).toContain('Cross-Origin-Resource-Policy: cross-origin');
+    expect(file.slice(0, file.indexOf('/og/*'))).not.toContain('Cross-Origin-Resource-Policy: cross-origin');
   });
 });
 

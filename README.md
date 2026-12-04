@@ -1,7 +1,7 @@
 # HelpyTools
 
 Free tools for PDFs, images, video, audio, text, code and everyday jobs. Every tool runs in your browser, on your
-own device: files are never uploaded, there is no sign up and no tracking.
+own device: files are never uploaded and there is no sign up.
 
 Live at [helpytools.site](https://helpytools.site). Made by Mayank Gupta ([@mayank0324](https://x.com/mayank0324)).
 
@@ -23,9 +23,12 @@ Live at [helpytools.site](https://helpytools.site). Made by Mayank Gupta ([@maya
 - Files are read by the browser tab only. Heavy work (codecs, PDF writing, OCR, speech to text) runs in Web Workers
   with WebAssembly on your device.
 - Bigger engines are self hosted under `/engines/`, show their size first, and download only when you use that tool.
-- The Cloudflare Worker that serves the site sets a strict Content Security Policy that only allows HelpyTools's own
-  origin, and refuses uploads. It keeps daily page totals in D1 with no identifiers, and stores an email address only
+- The Cloudflare Worker that serves the site sets a strict Content Security Policy that allows HelpyTools's own
+  origin plus two analytics services, and refuses uploads. It keeps daily page totals in D1 with no identifiers, and stores an email address only
   if someone signs up for a launch email.
+
+- Visits are counted with Cloudflare Web Analytics (no cookies) and, only for visitors who agree in the banner,
+  Google Analytics. Neither can see file contents. See the [privacy page](https://helpytools.site/privacy).
 
 ## How the code is laid out
 

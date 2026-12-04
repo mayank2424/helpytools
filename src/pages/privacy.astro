@@ -24,8 +24,14 @@ import { LINKS } from '../data/apps';
     </ol>
     <p>The source code is public under the AGPL: <a href={LINKS.github}>{LINKS.github.replace('https://', '')}</a>.</p>
 
-    <h2>What the site counts</h2>
-    <p>No cookies, no analytics scripts, no ad trackers. When the server sends a page, it adds one to a daily counter for that page. It also counts clicks on links to Mayank’s apps and visits to recipe links. These are totals per day, with no IP addresses, user identifiers or device details stored. Known bots are counted separately.</p>
+    <h2 id="counts">What the site counts</h2>
+    <p>Your files, and anything you type into a tool, are never sent anywhere. Page visits are counted in three ways:</p>
+    <ul>
+      <li><strong>The site’s own counter.</strong> When the server sends a page, it adds one to a daily total for that page. It also counts clicks on links to Mayank’s apps and visits to recipe links. These are totals per day, with no IP addresses, user identifiers or device details stored. Known bots are counted separately.</li>
+      <li><strong>Cloudflare Web Analytics.</strong> A small script from Cloudflare counts page views, which page you came from, and the kind of browser, device and country. It sets no cookies.</li>
+      <li><strong>Google Analytics, only if you allow it.</strong> A banner asks once. If you say yes, Google’s script loads, sets cookies, and sends Google the pages you open along with general device and location details. If you say no, or your browser sends a Global Privacy Control signal, it never loads.</li>
+    </ul>
+    <p>None of these can see the contents of your files. You can change your Google Analytics answer at any time: <button type="button" class="linklike" data-consent-open>open the analytics choice</button>.</p>
 
     <h2>The email list</h2>
     <p>If you sign up to hear when the disk cleaner launches, HelpyTools stores your email address and the date. It is used once, for that launch email, which will include a way to unsubscribe. It is never sold or shared.</p>

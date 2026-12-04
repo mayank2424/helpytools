@@ -71,6 +71,8 @@ const POPULAR = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slic
   <meta name="twitter:image" content={ogUrl} />
   <meta name="twitter:image:alt" content={ogAlt} />
   <script is:inline src="/theme.js"></script>
+  {import.meta.env.PROD && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "92744c9623b34dc09ce6d3f6378b9a61"}'></script>}
+  {import.meta.env.PROD && <script is:inline defer src="/analytics.js"></script>}
   {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 </head>
 <body data-tool={tool}>
@@ -84,6 +86,13 @@ const POPULAR = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slic
         <slot />
       </main>
 
+  <div class="consent" data-consent hidden role="region" aria-label="Analytics choice">
+    <p><strong>One quick question.</strong> May HelpyTools use Google Analytics to count visits? It sets cookies. Your files are never uploaded either way. <a href="/privacy#counts">How counting works</a></p>
+    <div class="consent__btns">
+      <button type="button" class="btn btn--ghost btn--sm" data-consent-no>No thanks</button>
+      <button type="button" class="btn btn--sm" data-consent-yes>Allow</button>
+    </div>
+  </div>
   <footer class="site-footer">
     <div class="wrap">
       <MakerCard />
@@ -113,6 +122,7 @@ const POPULAR = QUICK_ACTIONS.map(toolBySlug).filter((t) => t && !t.hidden).slic
             <li><a class="fchip-link" href="/pinned">Your tools</a></li>
             <li><a class="fchip-link" href="/chain">Chains</a></li>
             <li><a class="fchip-link" href="/privacy">Privacy</a></li>
+            <li><button type="button" class="fchip-link" data-consent-open>Analytics choice</button></li>
             <li><a class="fchip-link" href={LINKS.github}>Source (AGPL)</a></li>
           </ul>
         </nav>

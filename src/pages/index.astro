@@ -141,7 +141,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
       <li><a class="stats__cell" href="/for"><span class="stats__n" data-count={ROLES.length}>{ROLES.length}</span><span class="stats__l">profession toolkits</span></a></li>
       <li><a class="stats__cell" href="#allcats-title"><span class="stats__n" data-count={cats.length}>{cats.length}</span><span class="stats__l">categories of tools</span></a></li>
       <li><div class="stats__cell"><span class="stats__n">0</span><span class="stats__l">files uploaded</span></div></li>
-      <li><div class="stats__cell"><span class="stats__n">0</span><span class="stats__l">accounts or trackers</span></div></li>
+      <li><div class="stats__cell"><span class="stats__n">0</span><span class="stats__l">accounts needed</span></div></li>
       <li><a class="stats__cell" href={LINKS.github}><span class="stats__n">100%</span><span class="stats__l">open source (AGPL)</span></a></li>
     </ul>
   </section>
@@ -182,7 +182,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
       </section>
       <section class="rcard rcard--calm" aria-labelledby="rail-why">
         <h2 id="rail-why" class="rcard__t"><Icon name="shield" />Why nothing uploads</h2>
-        <p class="rcard__sub">Every tool runs inside this tab. Your files are read on your device and never sent to a server. No account, no trackers.</p>
+        <p class="rcard__sub">Every tool runs inside this tab. Your files are read on your device and never sent to a server. No account needed.</p>
         <p class="rcard__links"><a href="/privacy">How privacy works</a><a href={LINKS.github}>Source code (AGPL)</a></p>
       </section>
     </div>
@@ -192,7 +192,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
   <section class="wrap quick reveal" aria-labelledby="quick-title">
     <div class="sec-head">
       <h2 id="quick-title">Most used</h2>
-      <p class="muted">The jobs people come for most, picked by hand. HelpyTools does not track what you use.</p>
+      <p class="muted">The jobs people come for most, picked by hand.</p>
     </div>
     <ol class="quick__grid">
       {quick.map((t) => (

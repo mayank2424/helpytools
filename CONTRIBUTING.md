@@ -19,7 +19,8 @@ three promises: files never leave the device, every tool works without an accoun
 
 ## Rules every change follows
 
-- **Nothing is uploaded.** No `fetch` to third parties, no analytics scripts, no remote fonts. Big engines are self
+- **Nothing is uploaded.** No `fetch` to third parties and no remote fonts. The only third party scripts are the
+  two analytics services loaded by the layout (see the privacy page); tools never add their own. Big engines are self
   hosted under `/engines/` and show their size before downloading.
 - **Never invent facts.** If copy states a limit, a format detail or a number, it must be true. Prices, rates and
   dates carry their source and date.

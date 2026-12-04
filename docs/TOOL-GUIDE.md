@@ -64,7 +64,7 @@ Each tool is a folder `src/tools/<slug>/` (slug = folder name, kebab-case, searc
 - **Fast.** `ui.ts` must import only the kit and tiny code statically. Import big libraries dynamically
   (`await import('pdf-lib')`) inside handlers or inside the worker, so the page loads instantly.
 - **Engines** (wasm or models over ~1 MB that are not bundled by Vite): serve them from `/engines/...` (same
-  origin; the CSP allows only HelpyTools's own origin). Declare assets in `scripts/engines/<batch>.mjs` (see
+  origin; the CSP allows only HelpyTools's own origin, plus the two analytics services). Declare assets in `scripts/engines/<batch>.mjs` (see
   `scripts/copy-engines.mjs`), run `node scripts/copy-engines.mjs`, and gate the download with `engineGate()`
   from `src/kit/engine.ts` so the user sees the size first. Never load anything from a CDN or third-party origin
   at runtime. WASM that Vite can bundle via `?url` imports or `new URL(..., import.meta.url)` is fine.

@@ -66,10 +66,13 @@ describe('built site', () => {
     }
   });
 
-  it('pages load no third-party scripts, styles or fonts', () => {
+  it('pages load no third-party styles or fonts, and no third-party script except Cloudflare Web Analytics', () => {
     for (const p of pages) {
       const html = read(p);
-      expect(html.match(/<script[^>]+src="https?:\/\/[^"]+"/g), p).toBeNull();
+      // Google Analytics is never in the HTML: public/analytics.js adds it only after a visitor agrees.
+      const external = (html.match(/<script[^>]+src="https?:\/\/[^"]+"/g) || []).filter((t) => !t.includes('src="https://static.cloudflareinsights.com/beacon.min.js"'));
+      expect(external, p).toEqual([]);
+      expect(html, p).not.toContain('googletagmanager');
       expect(html.match(/<link[^>]+href="https?:\/\/(?!helpytools\.site)[^"]+"[^>]*rel="(?:stylesheet|preload|modulepreload)"/g), p).toBeNull();
       expect(html.match(/<link[^>]+rel="(?:stylesheet|preload|modulepreload)"[^>]+href="https?:\/\/(?!helpytools\.site)/g), p).toBeNull();
     }
