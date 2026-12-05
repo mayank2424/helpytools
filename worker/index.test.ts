@@ -225,3 +225,27 @@ describe('one address', () => {
   });
 });
 
+describe('live counter', () => {
+  it('returns the real total of tool pages opened by people, cached briefly', async () => {
+    const seen: { sql: string; args: unknown[] }[] = [];
+    const db = { prepare(sql: string) { const st = { args: [] as unknown[], bind(...a: unknown[]) { st.args = a; return st; }, async first() { seen.push({ sql, args: st.args }); return { n: 4821 }; } }; return st; } };
+    const { c } = ctx();
+    const res = await worker.fetch(new Request('https://helpytools.site/api/count', { headers: UA }), env([], { DB: db as never }), c);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ opened: 4821 });
+    expect(res.headers.get('cache-control')).toBe('public, max-age=60');
+    expect(seen[0].sql).toContain("kind = 'human'");
+    expect(seen[0].args).toContain('/');
+    expect(seen[0].args).toContain('/pdf');
+    expect(seen[0].args).not.toContain('/merge-pdf');
+  });
+  it('answers zero, never an invented number, when the database is missing or fails', async () => {
+    const { c } = ctx();
+    const none = await worker.fetch(new Request('https://helpytools.site/api/count', { headers: UA }), env([], { DB: undefined }), c);
+    expect(await none.json()).toEqual({ opened: 0 });
+    const broken = { prepare() { throw new Error('down'); } };
+    const res = await worker.fetch(new Request('https://helpytools.site/api/count', { headers: UA }), env([], { DB: broken as never }), c);
+    expect(await res.json()).toEqual({ opened: 0 });
+  });
+});
+

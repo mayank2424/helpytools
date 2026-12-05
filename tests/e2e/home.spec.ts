@@ -136,3 +136,20 @@ test('a dropped file shows the best matches on home, and "See all" opens the ful
   expect(errors).toEqual([]);
 });
 
+
+test('the live counter shows the real number once it is big enough, and stays hidden below that', async ({ page }) => {
+  const errors = watchErrors(page);
+  let opened = 300;
+  await page.route('**/api/count', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ opened }) }));
+  await page.goto('/');
+  await page.waitForTimeout(600);
+  await expect(page.locator('[data-live]')).toBeHidden();
+  opened = 48213;
+  await page.reload();
+  const cell = page.locator('[data-live]');
+  await expect(cell).toBeVisible();
+  await expect(cell.locator('[data-live-n]')).toHaveText('48,213');
+  await expect(cell).toContainText('tools opened so far');
+  await expectNoHorizontalScroll(page);
+  expect(errors).toEqual([]);
+});

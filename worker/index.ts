@@ -5,6 +5,7 @@
  */
 import { SECURITY_HEADERS, cacheControl } from './headers';
 import { APPS } from '../src/data/apps';
+import { CATEGORIES } from '../src/tools/categories';
 
 export interface Env {
   ASSETS: Fetcher;
@@ -134,6 +135,24 @@ function safeEqual(a: string, b: string): boolean {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** Pages that are not a tool. Everything else that is counted in `views` is a tool page. */
+export const NOT_TOOLS = ['/', '/pinned', '/privacy', '/chain', '/search', '/open', '/for', '/404', ...CATEGORIES.map((c) => `/${c.id}`)];
+
+/**
+ * The real number of tool pages opened by people since launch, for the counter on the home page. It is the sum of
+ * the same daily totals the site already keeps (no identifiers), with bots left out. Cached for a minute.
+ */
+async function handleCount(env: Env): Promise<Response> {
+  if (!env.DB) return json(200, { opened: 0 });
+  try {
+    const marks = NOT_TOOLS.map(() => '?').join(', ');
+    const row = await env.DB.prepare(`SELECT COALESCE(SUM(n), 0) AS n FROM views WHERE kind = 'human' AND path NOT IN (${marks}) AND path NOT LIKE '/for/%' AND path NOT LIKE '/diskdebt/%'`).bind(...NOT_TOOLS).first<{ n: number }>();
+    return json(200, { opened: Number(row?.n) || 0 }, { 'Cache-Control': 'public, max-age=60' });
+  } catch {
+    return json(200, { opened: 0 });
+  }
+}
+
 async function handleStats(env: Env, url: URL): Promise<Response> {
   const key = url.searchParams.get('key') || '';
   if (!env.STATS_KEY || !env.DB || !safeEqual(key, env.STATS_KEY)) return text(404, 'Not found');
@@ -176,6 +195,7 @@ export default {
     if (req.method !== 'GET' && req.method !== 'HEAD') return text(405, 'Method not allowed', { Allow: 'GET, HEAD' });
 
     if (path === '/stats') return handleStats(env, url);
+    if (path === '/api/count') return handleCount(env);
 
     const go = path.match(/^\/go\/([a-z0-9-]+)\/?$/);
     if (go) {

@@ -138,6 +138,7 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
 
   <section class="wrap stats reveal" aria-label="HelpyTools in numbers">
     <ul class="stats__list">
+      <li data-live hidden><div class="stats__cell stats__cell--live"><span class="stats__n" data-live-n>0</span><span class="stats__l"><span class="stats__pulse" aria-hidden="true"></span>tools opened so far</span></div></li>
       <li><a class="stats__cell" href="/for"><span class="stats__n" data-count={ROLES.length}>{ROLES.length}</span><span class="stats__l">toolkits</span></a></li>
       <li><a class="stats__cell" href="#allcats-title"><span class="stats__n" data-count={cats.length}>{cats.length}</span><span class="stats__l">categories of tools</span></a></li>
       <li><div class="stats__cell"><span class="stats__n">0</span><span class="stats__l">files uploaded</span></div></li>
@@ -342,8 +343,10 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
   initHomeFun();
   import { focusHomeChat, initHomeMode } from '../kit/home-chat';
   import { initRoles } from '../kit/roles';
+  import { initLiveCount } from '../kit/live-count';
   initHomeMode();
   initRoles();
+  initLiveCount();
   document.querySelector('[data-rail-pick]')?.addEventListener('click', () => {
     if (document.documentElement.dataset.home === 'chat') focusHomeChat(true);
     else document.querySelector<HTMLInputElement>('[data-home-input]')?.click();
@@ -497,11 +500,18 @@ const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.nav;
   .stats__list { list-style: none; margin: 0; padding: 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 24px; background: var(--surface); }
   .stats__list > li { display: grid; border-left: 1px solid var(--line); }
   .stats__list > li:first-child { border-left: 0; }
+  .stats__list > li[hidden] { display: none; }
+  .stats__list:has(> li[data-live]:not([hidden])) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .stats__list > li[data-live]:not([hidden]) + li { border-left: 1px solid var(--line); }
+  .stats__cell--live .stats__n { font-variant-numeric: tabular-nums; }
+  .stats__pulse { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #16A34A; vertical-align: 1px; }
+  @media (prefers-reduced-motion: no-preference) { .stats__pulse { animation: live-pulse 1.8s ease-in-out infinite; } }
+  @keyframes live-pulse { 50% { opacity: .35; transform: scale(.8); } }
   .stats__cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px 12px; border-radius: 18px; color: inherit; text-align: center; text-decoration: none; transition: background .15s ease; }
   a.stats__cell:hover { background: var(--accent-soft); }
   .stats__n { font: 700 clamp(28px, 3vw, 38px)/1 var(--display); letter-spacing: -0.03em; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
   .stats__l { font-size: 13.5px; color: var(--ink-2); }
-  @media (max-width: 900px) { .stats__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats__list > li { border-left: 0; } .stats__list > li:last-child { grid-column: 1 / -1; } }
+  @media (max-width: 900px) { .stats__list, .stats__list:has(> li[data-live]:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats__list > li, .stats__list > li[data-live]:not([hidden]) + li { border-left: 0; } .stats__list:not(:has(> li[data-live]:not([hidden]))) > li:last-child { grid-column: 1 / -1; } }
   @media (max-width: 480px) { .stats__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* Most used: cards with each tool's own picture */
